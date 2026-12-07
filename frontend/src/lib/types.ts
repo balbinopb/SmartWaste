@@ -50,86 +50,86 @@ export const SAMPLE_SCENES: SampleScene[] = [
 
 export const CLASS_META: Record<
   string,
-  { label: string; color: string; bg: string; short: string }
+  { label: string; color: string; lightColor: string; short: string }
 > = {
   plastic_bottle: {
     label: "Plastic Bottle",
     short: "Bottle",
     color: "#34d399",
-    bg: "#d1fae5",
+    lightColor: "#047857",
   },
   plastic_bag_wrapper: {
     label: "Plastic Bag / Wrapper",
     short: "Wrapper",
     color: "#fbbf24",
-    bg: "#fef3c7",
+    lightColor: "#a16207",
   },
   can: {
     label: "Can",
     short: "Can",
     color: "#60a5fa",
-    bg: "#dbeafe",
+    lightColor: "#1d4ed8",
   },
   paper_carton: {
     label: "Paper / Carton",
     short: "Paper",
     color: "#fb923c",
-    bg: "#ffedd5",
+    lightColor: "#c2410c",
   },
   glass: {
     label: "Glass",
     short: "Glass",
-    color: "#4ade80",
-    bg: "#dcfce7",
+    color: "#22d3ee",
+    lightColor: "#0e7490",
   },
   plastic_cup_container: {
     label: "Plastic Cup / Container",
     short: "Cup",
     color: "#c084fc",
-    bg: "#f3e8ff",
+    lightColor: "#7e22ce",
   },
   // Pretrained COCO preview classes (shown until TACO best.pt is uploaded)
   bottle: {
     label: "Bottle",
     short: "Bottle",
     color: "#34d399",
-    bg: "#d1fae5",
+    lightColor: "#047857",
   },
   cup: {
     label: "Cup",
     short: "Cup",
     color: "#c084fc",
-    bg: "#f3e8ff",
+    lightColor: "#7e22ce",
   },
   "wine glass": {
     label: "Glassware",
     short: "Glass",
-    color: "#4ade80",
-    bg: "#dcfce7",
+    color: "#22d3ee",
+    lightColor: "#0e7490",
   },
   bowl: {
     label: "Container / Bowl",
     short: "Bowl",
     color: "#fbbf24",
-    bg: "#fef3c7",
+    lightColor: "#a16207",
   },
   book: {
     label: "Paper / Box",
     short: "Paper",
     color: "#fb923c",
-    bg: "#ffedd5",
+    lightColor: "#c2410c",
   },
   handbag: {
     label: "Bag",
     short: "Bag",
     color: "#f472b6",
-    bg: "#fce7f3",
+    lightColor: "#be185d",
   },
   backpack: {
     label: "Bag / Pack",
     short: "Pack",
-    color: "#22d3ee",
-    bg: "#cffafe",
+    color: "#a3e635",
+    lightColor: "#4d7c0f",
   },
 };
 
@@ -138,8 +138,8 @@ export function getClassMeta(className: string) {
     CLASS_META[className] ?? {
       label: className.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
       short: className.replace(/_/g, " "),
-      color: "#10b981",
-      bg: "#d1fae5",
+      color: "#34d399",
+      lightColor: "#047857",
     }
   );
 }

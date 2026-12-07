@@ -42,6 +42,10 @@ export function DetectionCanvas({
       ctx.clearRect(0, 0, width, height);
       ctx.drawImage(img, 0, 0, width, height);
 
+      const rootStyles = getComputedStyle(document.documentElement);
+      const tokenOnDark = rootStyles.getPropertyValue("--color-ds-on-dark").trim() || "#ffffff";
+      const tokenPrimary = rootStyles.getPropertyValue("--color-ds-primary").trim() || "#17171c";
+
       const scaleFactor = Math.max(1, Math.min(width, height) / 600);
       const baseStroke = Math.round(2.5 * scaleFactor);
       const fontSize = Math.max(13, Math.round(14 * scaleFactor));
@@ -76,7 +80,7 @@ export function DetectionCanvas({
         if (isHighlighted) {
           const tick = Math.min(20 * scaleFactor, boxW * 0.25, boxH * 0.25);
           ctx.lineWidth = baseStroke * 2.4;
-          ctx.strokeStyle = "#ffffff";
+          ctx.strokeStyle = tokenOnDark;
           ctx.beginPath();
           ctx.moveTo(x1, y1 + tick);
           ctx.lineTo(x1, y1);
@@ -108,8 +112,8 @@ export function DetectionCanvas({
         ctx.fillStyle = meta.color;
         ctx.fillRect(labelX, labelY, labelW, labelH);
 
-        // Dark ink (#17171c) on bright class fills guarantees >6.5:1 WCAG AA/AAA contrast
-        ctx.fillStyle = "#17171c";
+        // Dark ink (--color-ds-primary) on bright class fills guarantees >=6.7:1 WCAG AA/AAA contrast
+        ctx.fillStyle = tokenPrimary;
         ctx.textBaseline = "middle";
         ctx.fillText(text, labelX + padX, labelY + labelH / 2);
 

@@ -18,21 +18,26 @@ const LINKS = [
 ];
 
 export function Navbar({ serverState, onRetryHealth }: NavbarProps) {
-  let dotClass = "bg-ds-muted";
+  let dotClass = "bg-ds-status-neutral";
   let statusText = "Checking API";
+  let shortStatusText = "Checking";
 
   if (serverState.kind === "ready") {
-    dotClass = "bg-emerald-500";
+    dotClass = "bg-ds-status-success";
     statusText = "Model Ready";
+    shortStatusText = "Ready";
   } else if (serverState.kind === "model_missing") {
-    dotClass = "bg-amber-500";
+    dotClass = "bg-ds-status-warning";
     statusText = "No Checkpoint";
+    shortStatusText = "No Model";
   } else if (serverState.kind === "waking") {
-    dotClass = "bg-amber-400 motion-safe:animate-pulse";
+    dotClass = "bg-ds-status-warning motion-safe:animate-pulse";
     statusText = "Waking Space";
+    shortStatusText = "Waking";
   } else if (serverState.kind === "offline") {
     dotClass = "bg-ds-error";
     statusText = "API Offline";
+    shortStatusText = "Offline";
   }
 
   return (
@@ -47,7 +52,7 @@ export function Navbar({ serverState, onRetryHealth }: NavbarProps) {
       {/* Announcement Strip (scrolls away so sticky header stays compact) */}
       <div className="flex min-h-9 items-center justify-center bg-ds-cohere-black px-4 py-1.5 text-center text-xs text-ds-on-dark">
         <p className="leading-snug">
-          <span className="font-mono-label text-xs uppercase text-ds-coral">
+          <span className="font-mono-label text-xs uppercase text-ds-pale-green">
             CV Research
           </span>
           <span className="mx-2 text-white/30" aria-hidden="true">
@@ -109,9 +114,10 @@ export function Navbar({ serverState, onRetryHealth }: NavbarProps) {
               type="button"
               onClick={onRetryHealth}
               aria-label={`${statusText} — Refresh Hugging Face Space API status`}
-              className="inline-flex items-center gap-2 rounded-ds-pill border border-ds-hairline bg-ds-canvas ps-3 pe-2.5 py-1.5 text-xs text-ds-ink transition-colors hover:border-ds-primary"
+              className="inline-flex items-center gap-2 rounded-ds-pill border border-ds-border-control bg-ds-canvas ps-3 pe-2.5 py-1.5 text-xs text-ds-ink transition-colors hover:border-ds-primary"
             >
               <span className={`h-2 w-2 shrink-0 rounded-full ${dotClass}`} aria-hidden="true" />
+              <span className="sm:hidden">{shortStatusText}</span>
               <span className="hidden sm:inline">{statusText}</span>
               <RefreshCw
                 className="h-3.5 w-3.5 shrink-0 text-ds-body-muted"
@@ -123,7 +129,7 @@ export function Navbar({ serverState, onRetryHealth }: NavbarProps) {
 
             <a
               href="#playground"
-              className="rounded-ds-pill border border-ds-hairline bg-ds-canvas px-4 py-2 text-xs font-medium text-ds-ink transition-colors hover:border-ds-primary sm:px-5 sm:text-sm"
+              className="rounded-ds-pill border border-ds-border-control bg-ds-canvas px-4 py-2 text-xs font-medium text-ds-ink transition-colors hover:border-ds-primary sm:px-5 sm:text-sm"
             >
               Try Demo
             </a>

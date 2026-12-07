@@ -275,7 +275,7 @@ export default function HomePage() {
       <footer className="bg-ds-primary text-ds-on-dark">
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 px-4 py-14 sm:flex-row sm:items-end sm:px-8">
           <div>
-            <p className="font-mono-label text-xs uppercase text-ds-coral">
+            <p className="font-mono-label text-xs uppercase text-ds-pale-green">
               SmartWaste AI · Computer Vision 2026
             </p>
             <h2 className="mt-2 font-display text-2xl font-normal text-white sm:text-3xl">

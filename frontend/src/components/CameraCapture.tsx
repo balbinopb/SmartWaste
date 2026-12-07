@@ -152,7 +152,7 @@ export function CameraCapture({ disabled, onCaptureFrame }: CameraCaptureProps) 
 
       <div role="alert" aria-live="assertive">
         {cameraError && (
-          <p className="rounded-ds-sm border border-ds-coral/40 bg-ds-coral/10 px-3 py-2 text-xs text-ds-coral-soft">
+          <p className="rounded-ds-sm border border-ds-danger-border-dark bg-ds-danger-bg-dark px-3 py-2 text-xs text-ds-danger-text-dark">
             {cameraError}
           </p>
         )}
@@ -197,8 +197,8 @@ export function CameraCapture({ disabled, onCaptureFrame }: CameraCaptureProps) 
               onClick={toggleAutoScan}
               className={`inline-flex items-center gap-2 rounded-ds-pill border ps-3.5 pe-4 py-2.5 text-sm font-medium transition-colors disabled:opacity-40 ${
                 isAutoScanning
-                  ? "border-ds-coral bg-ds-coral/20 text-ds-coral-soft"
-                  : "border-white/25 text-white hover:bg-white/10"
+                  ? "border-ds-danger-border-dark bg-ds-danger-bg-dark text-ds-danger-text-dark"
+                  : "border-ds-border-control-dark text-white hover:bg-white/10"
               }`}
             >
               {isAutoScanning ? (
@@ -227,7 +227,7 @@ export function CameraCapture({ disabled, onCaptureFrame }: CameraCaptureProps) 
             <button
               type="button"
               onClick={stopCamera}
-              className="inline-flex items-center gap-2 rounded-ds-pill border border-white/15 ps-3.5 pe-4 py-2.5 text-sm text-ds-muted transition-colors hover:text-white"
+              className="inline-flex items-center gap-2 rounded-ds-pill border border-ds-border-control-dark ps-3.5 pe-4 py-2.5 text-sm text-ds-muted transition-colors hover:text-white"
             >
               <CameraOff
                 className="h-4 w-4 shrink-0"

@@ -281,7 +281,7 @@ export function InteractivePlayground({
               />
               Live Interactive Playground
             </span>
-            <div className="flex flex-wrap items-center gap-1 rounded-ds-md border border-white/15 bg-white/5 p-1 sm:inline-flex sm:gap-0 sm:rounded-ds-pill sm:p-0.5">
+            <div className="flex flex-wrap items-center gap-1 rounded-ds-md border border-ds-border-control-dark bg-white/5 p-1 sm:inline-flex sm:gap-0 sm:rounded-ds-pill sm:p-0.5">
               <button
                 type="button"
                 aria-pressed={inputMode === "upload"}
@@ -344,7 +344,7 @@ export function InteractivePlayground({
 
             {result && (
               <div
-                className="inline-flex rounded-ds-pill border border-white/15 bg-white/5 p-0.5 text-xs"
+                className="inline-flex rounded-ds-pill border border-ds-border-control-dark bg-white/5 p-0.5 text-xs"
                 role="group"
                 aria-label="Canvas view mode"
               >
@@ -364,7 +364,7 @@ export function InteractivePlayground({
                     className={`inline-flex items-center gap-1.5 rounded-ds-pill px-2.5 py-1.5 transition-colors ${
                       viewMode === id
                         ? "bg-white/15 text-white"
-                        : "text-white/65 hover:text-white"
+                        : "text-white/75 hover:text-white"
                     }`}
                   >
                     <Icon
@@ -391,7 +391,7 @@ export function InteractivePlayground({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 rounded-ds-pill border border-white/25 bg-white/10 ps-3 pe-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-white/20"
+                className="inline-flex items-center gap-1.5 rounded-ds-pill border border-ds-border-control-dark bg-white/10 ps-3 pe-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-white/20"
               >
                 <Upload
                   className="h-3.5 w-3.5 shrink-0"
@@ -415,7 +415,7 @@ export function InteractivePlayground({
                     className={`group relative overflow-hidden rounded-ds-sm border text-start transition-[border-color,opacity] ${
                       selected
                         ? "border-ds-pale-green ring-1 ring-ds-pale-green"
-                        : "border-white/15 opacity-85 hover:border-white/40 hover:opacity-100"
+                        : "border-ds-border-control-dark opacity-90 hover:border-white/60 hover:opacity-100"
                     }`}
                   >
                     <div className="aspect-[16/10] w-full overflow-hidden bg-black">
@@ -466,8 +466,8 @@ export function InteractivePlayground({
                   onClick={() => toggleClassFilter(cls)}
                   className={`inline-flex items-center gap-1.5 rounded-ds-xl border px-3 py-1.5 text-xs transition-colors ${
                     enabled
-                      ? "border-white/25 bg-white/10 text-white"
-                      : "border-white/15 bg-transparent text-ds-muted line-through"
+                      ? "border-ds-border-control-dark bg-white/10 text-white"
+                      : "border-ds-border-control-dark bg-transparent text-ds-muted line-through"
                   }`}
                 >
                   <span
@@ -491,7 +491,7 @@ export function InteractivePlayground({
               <button
                 type="button"
                 onClick={() => downloadCanvasPng(canvasRef.current, "smartwaste_annotated")}
-                className="inline-flex items-center gap-1.5 rounded-ds-pill border border-white/20 ps-2.5 pe-3 py-1.5 text-xs text-white transition-colors hover:bg-white/10"
+                className="inline-flex items-center gap-1.5 rounded-ds-pill border border-ds-border-control-dark ps-2.5 pe-3 py-1.5 text-xs text-white transition-colors hover:bg-white/10"
               >
                 <Download
                   className="h-3.5 w-3.5 shrink-0"
@@ -510,7 +510,7 @@ export function InteractivePlayground({
                     inferenceMs: result.inference_ms,
                   })
                 }
-                className="inline-flex items-center gap-1.5 rounded-ds-pill border border-white/20 ps-2.5 pe-3 py-1.5 text-xs text-white transition-colors hover:bg-white/10"
+                className="inline-flex items-center gap-1.5 rounded-ds-pill border border-ds-border-control-dark ps-2.5 pe-3 py-1.5 text-xs text-white transition-colors hover:bg-white/10"
               >
                 <FileSpreadsheet
                   className="h-3.5 w-3.5 shrink-0"
@@ -530,7 +530,7 @@ export function InteractivePlayground({
                     model: result.model,
                   })
                 }
-                className="inline-flex items-center gap-1.5 rounded-ds-pill border border-white/20 ps-2.5 pe-3 py-1.5 text-xs text-white transition-colors hover:bg-white/10"
+                className="inline-flex items-center gap-1.5 rounded-ds-pill border border-ds-border-control-dark ps-2.5 pe-3 py-1.5 text-xs text-white transition-colors hover:bg-white/10"
               >
                 <FileJson
                   className="h-3.5 w-3.5 shrink-0"
@@ -697,7 +697,7 @@ export function InteractivePlayground({
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="inline-flex items-center gap-1.5 rounded-ds-pill border border-white/20 ps-3.5 pe-4 py-2 text-xs font-medium text-white/90 transition-colors hover:bg-white/10"
+                      className="inline-flex items-center gap-1.5 rounded-ds-pill border border-ds-border-control-dark ps-3.5 pe-4 py-2 text-xs font-medium text-white/90 transition-colors hover:bg-white/10"
                     >
                       <Upload
                         className="h-3.5 w-3.5 shrink-0"
@@ -754,9 +754,9 @@ export function InteractivePlayground({
                 )}
 
                 {serverState.kind === "model_missing" && (
-                  <div className="mt-3 flex items-start gap-2.5 rounded-ds-sm border border-amber-400/30 bg-amber-500/10 p-3 text-xs text-amber-100">
+                  <div className="mt-3 flex items-start gap-2.5 rounded-ds-sm border border-ds-status-warning-border-dark bg-ds-status-warning-bg-dark p-3 text-xs text-ds-status-warning-text-dark">
                     <AlertTriangle
-                      className="mt-0.5 h-4 w-4 shrink-0 text-amber-400"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-ds-status-warning-dark"
                       strokeWidth={2}
                       absoluteStrokeWidth
                       aria-hidden="true"
@@ -779,9 +779,9 @@ export function InteractivePlayground({
                 )}
 
                 {serverState.kind === "waking" && (
-                  <div className="mt-3 flex items-center gap-2 rounded-ds-sm border border-amber-400/30 bg-amber-500/10 p-3 text-xs text-amber-100">
+                  <div className="mt-3 flex items-center gap-2 rounded-ds-sm border border-ds-status-warning-border-dark bg-ds-status-warning-bg-dark p-3 text-xs text-ds-status-warning-text-dark">
                     <Loader2
-                      className="h-3.5 w-3.5 shrink-0 animate-spin text-amber-400"
+                      className="h-3.5 w-3.5 shrink-0 animate-spin text-ds-status-warning-dark"
                       aria-hidden="true"
                     />
                     <span>Waking Hugging Face Space (attempt {serverState.attempt})…</span>
@@ -790,7 +790,7 @@ export function InteractivePlayground({
 
                 <div role="alert" aria-live="assertive">
                   {errorMsg && (
-                    <div className="mt-3 rounded-ds-sm border border-ds-coral/40 bg-ds-coral/15 p-3 text-xs text-ds-coral-soft">
+                    <div className="mt-3 rounded-ds-sm border border-ds-danger-border-dark bg-ds-danger-bg-dark p-3 text-xs text-ds-danger-text-dark">
                       {errorMsg}
                     </div>
                   )}

@@ -103,7 +103,7 @@ export function ResearchSections({
     acc.push({
       cls: item.cls,
       count: item.count,
-      color: item.meta.color,
+      color: item.meta.lightColor,
       label: item.meta.label,
       dash,
       offset: -used,
@@ -151,7 +151,7 @@ export function ResearchSections({
               <button
                 type="button"
                 onClick={onClearHistory}
-                className="inline-flex items-center gap-1.5 rounded-ds-pill border border-ds-error/30 ps-3.5 pe-4 py-2 text-xs font-medium text-ds-error transition-colors hover:border-ds-error hover:bg-ds-error/5"
+                className="inline-flex items-center gap-1.5 rounded-ds-pill border border-ds-error ps-3.5 pe-4 py-2 text-xs font-medium text-ds-error transition-colors hover:bg-ds-error/5"
               >
                 <Trash2
                   className="h-3.5 w-3.5 shrink-0"
@@ -235,7 +235,7 @@ export function ResearchSections({
                       <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-ds-soft-stone">
                         <div
                           className="h-full rounded-full transition-[width] duration-300"
-                          style={{ width: `${pct}%`, backgroundColor: meta.color }}
+                          style={{ width: `${pct}%`, backgroundColor: meta.lightColor }}
                         />
                       </div>
                     </div>
@@ -372,7 +372,7 @@ export function ResearchSections({
                     </span>
                     <span
                       className="h-3 w-3 shrink-0 rounded-full"
-                      style={{ backgroundColor: meta.color }}
+                      style={{ backgroundColor: meta.lightColor }}
                       aria-hidden="true"
                     />
                   </div>
