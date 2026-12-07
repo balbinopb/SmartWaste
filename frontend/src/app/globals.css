@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+:root {
+  --green: #13845d;
+  --green-dark: #0d6949;
+  --ink: #18352a;
+  --muted: #64736b;
+  --line: #e5ece7;
+  --surface: #ffffff;
+  --wash: #f4f8f5;
+  --bg: #f6f8f6;
+}
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--ink);
+  --font-sans: var(--font-dm-sans), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-manrope), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
+}
+
+body {
+  background: radial-gradient(ellipse at 82% 0%, #edf7f0 0%, transparent 34rem), #f6f8f6;
+  color: var(--ink);
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  letter-spacing: -0.03em;
+}
