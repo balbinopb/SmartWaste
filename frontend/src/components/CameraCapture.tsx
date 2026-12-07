@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Camera, CameraOff, Play, Square } from "lucide-react";
+import { SmartWasteLogo } from "./SmartWasteLogo";
 
 interface CameraCaptureProps {
   disabled: boolean;
@@ -125,13 +126,8 @@ export function CameraCapture({ disabled, onCaptureFrame }: CameraCaptureProps) 
           className={`h-full w-full object-cover ${isActive ? "block" : "hidden"}`}
         />
         {!isActive && (
-          <div className="flex flex-col items-center gap-2 p-6 text-center">
-            <Camera
-              className="h-7 w-7 text-ds-pale-green"
-              strokeWidth={1.75}
-              absoluteStrokeWidth
-              aria-hidden="true"
-            />
+          <div className="flex flex-col items-center gap-2.5 p-6 text-center">
+            <SmartWasteLogo tone="dark" className="h-14 w-14 shrink-0" />
             <p className="text-sm font-medium text-white">Live camera stream inactive</p>
             <p className="max-w-sm text-xs text-ds-muted">
               Enable your laptop or phone camera to run snapshot or sequential live
@@ -163,7 +159,7 @@ export function CameraCapture({ disabled, onCaptureFrame }: CameraCaptureProps) 
           <button
             type="button"
             onClick={startCamera}
-            className="inline-flex items-center gap-2 rounded-ds-pill bg-ds-canvas ps-4 pe-5 py-2.5 text-sm font-medium text-ds-primary transition-opacity hover:opacity-90"
+            className="inline-flex items-center gap-2 rounded-ds-pill bg-ds-canvas ps-4 pe-5 py-2.5 text-sm font-medium text-ds-primary transition-[scale,opacity] duration-150 ease-out hover:opacity-90 enabled:active:scale-[0.96]"
           >
             <Camera
               className="h-4 w-4 shrink-0"
@@ -179,7 +175,7 @@ export function CameraCapture({ disabled, onCaptureFrame }: CameraCaptureProps) 
               type="button"
               disabled={disabled || isCapturing || isAutoScanning}
               onClick={captureSingle}
-              className="inline-flex items-center gap-2 rounded-ds-pill bg-ds-canvas ps-4 pe-5 py-2.5 text-sm font-medium text-ds-primary transition-opacity hover:opacity-90 disabled:opacity-40"
+              className="inline-flex items-center gap-2 rounded-ds-pill bg-ds-canvas ps-4 pe-5 py-2.5 text-sm font-medium text-ds-primary transition-[scale,opacity] duration-150 ease-out hover:opacity-90 enabled:active:scale-[0.96] disabled:opacity-40"
             >
               <Camera
                 className="h-4 w-4 shrink-0"
@@ -195,7 +191,7 @@ export function CameraCapture({ disabled, onCaptureFrame }: CameraCaptureProps) 
               disabled={disabled}
               aria-pressed={isAutoScanning}
               onClick={toggleAutoScan}
-              className={`inline-flex items-center gap-2 rounded-ds-pill border ps-3.5 pe-4 py-2.5 text-sm font-medium transition-colors disabled:opacity-40 ${
+              className={`inline-flex items-center gap-2 rounded-ds-pill border ps-3.5 pe-4 py-2.5 text-sm font-medium transition-[scale,color,background-color,border-color] duration-150 ease-out enabled:active:scale-[0.96] disabled:opacity-40 ${
                 isAutoScanning
                   ? "border-ds-danger-border-dark bg-ds-danger-bg-dark text-ds-danger-text-dark"
                   : "border-ds-border-control-dark text-white hover:bg-white/10"
@@ -227,7 +223,7 @@ export function CameraCapture({ disabled, onCaptureFrame }: CameraCaptureProps) 
             <button
               type="button"
               onClick={stopCamera}
-              className="inline-flex items-center gap-2 rounded-ds-pill border border-ds-border-control-dark ps-3.5 pe-4 py-2.5 text-sm text-ds-muted transition-colors hover:text-white"
+              className="inline-flex items-center gap-2 rounded-ds-pill border border-ds-border-control-dark ps-3.5 pe-4 py-2.5 text-sm text-ds-muted transition-[scale,color,background-color,border-color] duration-150 ease-out hover:text-white enabled:active:scale-[0.96]"
             >
               <CameraOff
                 className="h-4 w-4 shrink-0"

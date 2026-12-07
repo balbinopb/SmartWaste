@@ -8,6 +8,7 @@ import {
   WASTE_CLASSES,
   type HistoryEntry,
 } from "@/lib/types";
+import { SmartWasteLogo } from "./SmartWasteLogo";
 
 interface ResearchSectionsProps {
   history: HistoryEntry[];
@@ -151,7 +152,7 @@ export function ResearchSections({
               <button
                 type="button"
                 onClick={onClearHistory}
-                className="inline-flex items-center gap-1.5 rounded-ds-pill border border-ds-error ps-3.5 pe-4 py-2 text-xs font-medium text-ds-error transition-colors hover:bg-ds-error/5"
+                className="inline-flex items-center gap-1.5 rounded-ds-pill border border-ds-error ps-3.5 pe-4 py-2 text-xs font-medium text-ds-error transition-[scale,color,background-color,border-color] duration-150 ease-out hover:bg-ds-error/5 enabled:active:scale-[0.96]"
               >
                 <Trash2
                   className="h-3.5 w-3.5 shrink-0"
@@ -234,8 +235,11 @@ export function ResearchSections({
                       </div>
                       <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-ds-soft-stone">
                         <div
-                          className="h-full rounded-full transition-[width] duration-300"
-                          style={{ width: `${pct}%`, backgroundColor: meta.lightColor }}
+                          className="h-full w-full origin-left rtl:origin-right rounded-full motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out"
+                          style={{
+                            transform: `scaleX(${pct / 100})`,
+                            backgroundColor: meta.lightColor,
+                          }}
                         />
                       </div>
                     </div>
@@ -396,10 +400,15 @@ export function ResearchSections({
       {/* 3. Method & System Architecture (Signature Deep Green Band) */}
       <section
         id="architecture"
-        className="rounded-ds-lg bg-ds-deep-green px-6 py-14 text-ds-on-dark sm:px-12 sm:py-20"
+        className="relative overflow-hidden rounded-ds-lg bg-ds-deep-green px-6 py-14 text-ds-on-dark sm:px-12 sm:py-20"
       >
-        <div className="max-w-3xl">
-          <p className="font-mono-label text-xs uppercase text-ds-pale-green">
+        <SmartWasteLogo
+          tone="green"
+          className="pointer-events-none absolute -end-16 -top-16 h-96 w-96 opacity-[0.09]"
+        />
+        <div className="relative max-w-3xl">
+          <p className="inline-flex items-center gap-2 font-mono-label text-xs uppercase text-ds-pale-green">
+            <SmartWasteLogo tone="green" className="h-5 w-5 shrink-0" />
             03 / Method &amp; System Architecture
           </p>
           <h2 className="mt-3 font-display text-3xl font-normal leading-tight text-white sm:text-5xl">

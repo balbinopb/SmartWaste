@@ -3,6 +3,7 @@
 import { ArrowUpRight, RefreshCw } from "lucide-react";
 import { getApiBaseUrl } from "@/lib/api";
 import type { ServerState } from "@/lib/types";
+import { SmartWasteLogo } from "./SmartWasteLogo";
 
 interface NavbarProps {
   serverState: ServerState;
@@ -81,12 +82,9 @@ export function Navbar({ serverState, onRetryHealth }: NavbarProps) {
       {/* 3-Zone Editorial Nav */}
       <header className="sticky top-0 z-30 border-b border-ds-hairline bg-ds-canvas/95 backdrop-blur">
         <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2 sm:px-8">
-          <a href="#top" className="flex min-w-0 items-center gap-2.5">
-            <span
-              className="h-2.5 w-2.5 shrink-0 rounded-full bg-ds-deep-green"
-              aria-hidden="true"
-            />
-            <span className="font-display text-lg font-medium tracking-tight text-ds-cohere-black">
+          <a href="#top" className="flex min-w-0 items-center gap-3">
+            <SmartWasteLogo className="h-8 w-8 shrink-0" />
+            <span className="font-display text-lg font-medium tracking-tight text-ds-cohere-black sm:text-xl">
               SmartWaste AI
             </span>
             <span className="hidden rounded-ds-xs bg-ds-soft-stone px-2 py-0.5 font-mono-label text-xs uppercase text-ds-body-muted sm:inline-block">
@@ -102,7 +100,7 @@ export function Navbar({ serverState, onRetryHealth }: NavbarProps) {
               <a
                 key={item.href}
                 href={item.href}
-                className="transition-colors hover:text-ds-cohere-black"
+                className="transition-colors duration-150 ease-out hover:text-ds-cohere-black"
               >
                 {item.label}
               </a>
@@ -114,7 +112,7 @@ export function Navbar({ serverState, onRetryHealth }: NavbarProps) {
               type="button"
               onClick={onRetryHealth}
               aria-label={`${statusText} — Refresh Hugging Face Space API status`}
-              className="inline-flex items-center gap-2 rounded-ds-pill border border-ds-border-control bg-ds-canvas ps-3 pe-2.5 py-1.5 text-xs text-ds-ink transition-colors hover:border-ds-primary"
+              className="inline-flex items-center gap-2 rounded-ds-pill border border-ds-border-control bg-ds-canvas ps-3 pe-2.5 py-1.5 text-xs text-ds-ink transition-[scale,color,background-color,border-color] duration-150 ease-out hover:border-ds-primary enabled:active:scale-[0.96]"
             >
               <span className={`h-2 w-2 shrink-0 rounded-full ${dotClass}`} aria-hidden="true" />
               <span className="sm:hidden">{shortStatusText}</span>
@@ -129,7 +127,7 @@ export function Navbar({ serverState, onRetryHealth }: NavbarProps) {
 
             <a
               href="#playground"
-              className="rounded-ds-pill border border-ds-border-control bg-ds-canvas px-4 py-2 text-xs font-medium text-ds-ink transition-colors hover:border-ds-primary sm:px-5 sm:text-sm"
+              className="rounded-ds-pill border border-ds-border-control bg-ds-canvas px-4 py-2 text-xs font-medium text-ds-ink transition-[scale,color,background-color,border-color] duration-150 ease-out hover:border-ds-primary not-disabled:active:scale-[0.96] sm:px-5 sm:text-sm"
             >
               Try Demo
             </a>

@@ -9,6 +9,7 @@ import { SAMPLE_SCENES, type HistoryEntry, type ServerState } from "@/lib/types"
 import { InteractivePlayground } from "@/components/InteractivePlayground";
 import { Navbar } from "@/components/Navbar";
 import { ResearchSections } from "@/components/ResearchSections";
+import { SmartWasteLogo } from "@/components/SmartWasteLogo";
 
 const HISTORY_STORAGE_KEY = "smartwaste_history_v1";
 const EMPTY_HISTORY: HistoryEntry[] = [];
@@ -164,7 +165,7 @@ export default function HomePage() {
               <div className="mt-8 flex flex-wrap items-center gap-6">
                 <a
                   href="#playground"
-                  className="inline-flex items-center gap-2 rounded-ds-pill bg-ds-primary ps-6 pe-5 py-3 text-sm font-medium text-ds-on-primary transition-opacity hover:opacity-90"
+                  className="inline-flex items-center gap-2 rounded-ds-pill bg-ds-primary ps-6 pe-5 py-3 text-sm font-medium text-ds-on-primary transition-[scale,opacity] duration-150 ease-out hover:opacity-90 not-disabled:active:scale-[0.96]"
                 >
                   Try Live Playground
                   <ArrowDown
@@ -176,7 +177,7 @@ export default function HomePage() {
                 </a>
                 <a
                   href="#architecture"
-                  className="inline-flex items-center gap-1.5 border-b border-ds-ink pb-0.5 text-sm font-medium text-ds-ink transition-opacity hover:opacity-70"
+                  className="inline-flex items-center gap-1.5 border-b border-ds-ink pb-0.5 text-sm font-medium text-ds-ink transition-opacity duration-150 ease-out hover:opacity-70"
                 >
                   Explore Architecture
                 </a>
@@ -212,7 +213,7 @@ export default function HomePage() {
                     <img
                       src={scene.path}
                       alt={scene.title}
-                      className="h-full w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"
+                      className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out motion-safe:group-hover:scale-[1.03]"
                     />
                   </div>
                   <div className="flex items-center justify-between gap-2 bg-ds-primary px-3.5 py-2.5 text-xs text-white">
@@ -272,12 +273,19 @@ export default function HomePage() {
       </main>
 
       {/* Dark Editorial Footer */}
-      <footer className="bg-ds-primary text-ds-on-dark">
-        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 px-4 py-14 sm:flex-row sm:items-end sm:px-8">
+      <footer className="relative overflow-hidden bg-ds-primary text-ds-on-dark">
+        <SmartWasteLogo
+          tone="dark"
+          className="pointer-events-none absolute -bottom-20 -end-12 h-80 w-80 opacity-[0.08]"
+        />
+        <div className="relative mx-auto flex max-w-7xl flex-col justify-between gap-8 px-4 py-14 sm:flex-row sm:items-end sm:px-8">
           <div>
-            <p className="font-mono-label text-xs uppercase text-ds-pale-green">
-              SmartWaste AI · Computer Vision 2026
-            </p>
+            <div className="flex items-center gap-2.5">
+              <SmartWasteLogo tone="dark" className="h-7 w-7 shrink-0" />
+              <p className="font-mono-label text-xs uppercase text-ds-pale-green">
+                SmartWaste AI · Computer Vision 2026
+              </p>
+            </div>
             <h2 className="mt-2 font-display text-2xl font-normal text-white sm:text-3xl">
               Built for accessible waste auditing.
             </h2>

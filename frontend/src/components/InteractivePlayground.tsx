@@ -15,7 +15,6 @@ import {
   Image as ImageIcon,
   Loader2,
   ScanSearch,
-  Sparkles,
   Upload,
 } from "lucide-react";
 import { ApiError, detectWaste } from "@/lib/api";
@@ -42,6 +41,7 @@ import {
 } from "@/lib/types";
 import { CameraCapture } from "./CameraCapture";
 import { DetectionCanvas } from "./DetectionCanvas";
+import { SmartWasteLogo } from "./SmartWasteLogo";
 
 interface InteractivePlaygroundProps {
   serverState: ServerState;
@@ -272,13 +272,8 @@ export function InteractivePlayground({
         {/* Top Console Toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 px-5 py-4 sm:px-7">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 font-mono-label text-xs uppercase text-ds-pale-green">
-              <Sparkles
-                className="h-3.5 w-3.5 shrink-0"
-                strokeWidth={1.75}
-                absoluteStrokeWidth
-                aria-hidden="true"
-              />
+            <span className="inline-flex items-center gap-2 font-mono-label text-xs uppercase text-ds-pale-green">
+              <SmartWasteLogo tone="dark" className="h-5 w-5 shrink-0" />
               Live Interactive Playground
             </span>
             <div className="flex flex-wrap items-center gap-1 rounded-ds-md border border-ds-border-control-dark bg-white/5 p-1 sm:inline-flex sm:gap-0 sm:rounded-ds-pill sm:p-0.5">
@@ -286,7 +281,7 @@ export function InteractivePlayground({
                 type="button"
                 aria-pressed={inputMode === "upload"}
                 onClick={() => setInputMode("upload")}
-                className={`inline-flex items-center gap-1.5 rounded-ds-pill ps-3 pe-3.5 py-1.5 text-xs font-medium transition-colors ${
+                className={`inline-flex items-center gap-1.5 rounded-ds-pill ps-3 pe-3.5 py-1.5 text-xs font-medium transition-colors duration-150 ease-out ${
                   inputMode === "upload"
                     ? "bg-ds-canvas text-ds-primary"
                     : "text-white/75 hover:text-white"
@@ -304,7 +299,7 @@ export function InteractivePlayground({
                 type="button"
                 aria-pressed={inputMode === "camera"}
                 onClick={() => setInputMode("camera")}
-                className={`inline-flex items-center gap-1.5 rounded-ds-pill ps-3 pe-3.5 py-1.5 text-xs font-medium transition-colors ${
+                className={`inline-flex items-center gap-1.5 rounded-ds-pill ps-3 pe-3.5 py-1.5 text-xs font-medium transition-colors duration-150 ease-out ${
                   inputMode === "camera"
                     ? "bg-ds-canvas text-ds-primary"
                     : "text-white/75 hover:text-white"
@@ -361,7 +356,7 @@ export function InteractivePlayground({
                     aria-label={label}
                     aria-pressed={viewMode === id}
                     onClick={() => setViewMode(id)}
-                    className={`inline-flex items-center gap-1.5 rounded-ds-pill px-2.5 py-1.5 transition-colors ${
+                    className={`inline-flex items-center gap-1.5 rounded-ds-pill px-2.5 py-1.5 transition-colors duration-150 ease-out ${
                       viewMode === id
                         ? "bg-white/15 text-white"
                         : "text-white/75 hover:text-white"
@@ -391,7 +386,7 @@ export function InteractivePlayground({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 rounded-ds-pill border border-ds-border-control-dark bg-white/10 ps-3 pe-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-white/20"
+                className="inline-flex items-center gap-1.5 rounded-ds-pill border border-ds-border-control-dark bg-white/10 ps-3 pe-3.5 py-1.5 text-xs font-medium text-white transition-[scale,color,background-color,border-color] duration-150 ease-out hover:bg-white/20 enabled:active:scale-[0.96]"
               >
                 <Upload
                   className="h-3.5 w-3.5 shrink-0"
@@ -412,7 +407,7 @@ export function InteractivePlayground({
                     type="button"
                     aria-pressed={selected}
                     onClick={() => void selectSampleScene(scene, true)}
-                    className={`group relative overflow-hidden rounded-ds-sm border text-start transition-[border-color,opacity] ${
+                    className={`group relative overflow-hidden rounded-ds-sm border text-start transition-[border-color,opacity] duration-150 ease-out ${
                       selected
                         ? "border-ds-pale-green ring-1 ring-ds-pale-green"
                         : "border-ds-border-control-dark opacity-90 hover:border-white/60 hover:opacity-100"
@@ -422,7 +417,7 @@ export function InteractivePlayground({
                       <img
                         src={scene.path}
                         alt={scene.title}
-                        className="h-full w-full object-cover outline outline-1 -outline-offset-1 outline-white/10 transition-transform duration-300 motion-safe:group-hover:scale-105"
+                        className="h-full w-full object-cover outline outline-1 -outline-offset-1 outline-white/10"
                       />
                     </div>
                     <div className="bg-ds-primary/95 px-2.5 py-2">
@@ -464,7 +459,7 @@ export function InteractivePlayground({
                   type="button"
                   aria-pressed={enabled}
                   onClick={() => toggleClassFilter(cls)}
-                  className={`inline-flex items-center gap-1.5 rounded-ds-xl border px-3 py-1.5 text-xs transition-colors ${
+                  className={`inline-flex items-center gap-1.5 rounded-ds-xl border px-3 py-1.5 text-xs transition-colors duration-150 ease-out ${
                     enabled
                       ? "border-ds-border-control-dark bg-white/10 text-white"
                       : "border-ds-border-control-dark bg-transparent text-ds-muted line-through"
@@ -491,7 +486,7 @@ export function InteractivePlayground({
               <button
                 type="button"
                 onClick={() => downloadCanvasPng(canvasRef.current, "smartwaste_annotated")}
-                className="inline-flex items-center gap-1.5 rounded-ds-pill border border-ds-border-control-dark ps-2.5 pe-3 py-1.5 text-xs text-white transition-colors hover:bg-white/10"
+                className="inline-flex items-center gap-1.5 rounded-ds-pill border border-ds-border-control-dark ps-2.5 pe-3 py-1.5 text-xs text-white transition-[scale,color,background-color,border-color] duration-150 ease-out hover:bg-white/10 enabled:active:scale-[0.96]"
               >
                 <Download
                   className="h-3.5 w-3.5 shrink-0"
@@ -510,7 +505,7 @@ export function InteractivePlayground({
                     inferenceMs: result.inference_ms,
                   })
                 }
-                className="inline-flex items-center gap-1.5 rounded-ds-pill border border-ds-border-control-dark ps-2.5 pe-3 py-1.5 text-xs text-white transition-colors hover:bg-white/10"
+                className="inline-flex items-center gap-1.5 rounded-ds-pill border border-ds-border-control-dark ps-2.5 pe-3 py-1.5 text-xs text-white transition-[scale,color,background-color,border-color] duration-150 ease-out hover:bg-white/10 enabled:active:scale-[0.96]"
               >
                 <FileSpreadsheet
                   className="h-3.5 w-3.5 shrink-0"
@@ -530,7 +525,7 @@ export function InteractivePlayground({
                     model: result.model,
                   })
                 }
-                className="inline-flex items-center gap-1.5 rounded-ds-pill border border-ds-border-control-dark ps-2.5 pe-3 py-1.5 text-xs text-white transition-colors hover:bg-white/10"
+                className="inline-flex items-center gap-1.5 rounded-ds-pill border border-ds-border-control-dark ps-2.5 pe-3 py-1.5 text-xs text-white transition-[scale,color,background-color,border-color] duration-150 ease-out hover:bg-white/10 enabled:active:scale-[0.96]"
               >
                 <FileJson
                   className="h-3.5 w-3.5 shrink-0"
@@ -559,7 +554,7 @@ export function InteractivePlayground({
               const file = e.dataTransfer.files?.[0];
               if (file) void handleFile(file);
             }}
-            className={`relative border-b border-white/10 p-5 sm:p-7 lg:border-b-0 lg:border-e transition-colors ${
+            className={`relative border-b border-white/10 p-5 sm:p-7 lg:border-b-0 lg:border-e transition-colors duration-150 ease-out ${
               isDragging ? "bg-ds-deep-green/35" : ""
             }`}
           >
@@ -605,9 +600,9 @@ export function InteractivePlayground({
                 onClick={() => fileInputRef.current?.click()}
                 className="flex min-h-[380px] w-full cursor-pointer flex-col items-center justify-center rounded-ds-md border border-dashed border-white/20 bg-white/[0.02] px-6 py-12 text-center hover:border-white/40"
               >
-                <Loader2
-                  className="h-6 w-6 animate-spin text-ds-pale-green"
-                  aria-hidden="true"
+                <SmartWasteLogo
+                  tone="dark"
+                  className="h-14 w-14 shrink-0 motion-safe:animate-pulse"
                 />
                 <span className="mt-3 text-sm text-white">
                   Loading live sample scene or select an image (max {MAX_UPLOAD_MB} MB)…
@@ -619,9 +614,9 @@ export function InteractivePlayground({
                   {isRunning && (
                     <div className="absolute inset-0 z-10 flex items-center justify-center rounded-ds-sm bg-black/55 backdrop-blur-[2px]">
                       <div className="inline-flex items-center gap-2.5 rounded-ds-pill border border-white/20 bg-ds-primary px-4 py-2 text-xs font-medium text-white">
-                        <Loader2
-                          className="h-4 w-4 shrink-0 animate-spin text-ds-pale-green"
-                          aria-hidden="true"
+                        <SmartWasteLogo
+                          tone="dark"
+                          className="h-5 w-5 shrink-0 motion-safe:animate-pulse"
                         />
                         Running live YOLOv8n inference…
                       </div>
@@ -683,7 +678,7 @@ export function InteractivePlayground({
                       type="button"
                       disabled={isRunning || !canRunInference}
                       onClick={handleRunClick}
-                      className="inline-flex items-center gap-2 rounded-ds-pill bg-ds-canvas ps-4 pe-5 py-2 text-xs font-medium text-ds-primary transition-opacity hover:opacity-90 disabled:opacity-40 sm:text-sm"
+                      className="inline-flex items-center gap-2 rounded-ds-pill bg-ds-canvas ps-4 pe-5 py-2 text-xs font-medium text-ds-primary transition-[scale,opacity] duration-150 ease-out hover:opacity-90 enabled:active:scale-[0.96] disabled:opacity-40 sm:text-sm"
                     >
                       <ScanSearch
                         className="h-4 w-4 shrink-0"
@@ -697,7 +692,7 @@ export function InteractivePlayground({
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="inline-flex items-center gap-1.5 rounded-ds-pill border border-ds-border-control-dark ps-3.5 pe-4 py-2 text-xs font-medium text-white/90 transition-colors hover:bg-white/10"
+                      className="inline-flex items-center gap-1.5 rounded-ds-pill border border-ds-border-control-dark ps-3.5 pe-4 py-2 text-xs font-medium text-white/90 transition-[scale,color,background-color,border-color] duration-150 ease-out hover:bg-white/10 enabled:active:scale-[0.96]"
                     >
                       <Upload
                         className="h-3.5 w-3.5 shrink-0"
@@ -781,7 +776,7 @@ export function InteractivePlayground({
                 {serverState.kind === "waking" && (
                   <div className="mt-3 flex items-center gap-2 rounded-ds-sm border border-ds-status-warning-border-dark bg-ds-status-warning-bg-dark p-3 text-xs text-ds-status-warning-text-dark">
                     <Loader2
-                      className="h-3.5 w-3.5 shrink-0 animate-spin text-ds-status-warning-dark"
+                      className="h-3.5 w-3.5 shrink-0 motion-safe:animate-spin text-ds-status-warning-dark"
                       aria-hidden="true"
                     />
                     <span>Waking Hugging Face Space (attempt {serverState.attempt})…</span>
@@ -867,7 +862,7 @@ export function InteractivePlayground({
                             onClick={() =>
                               setHighlightedId(highlightedId === det.id ? null : det.id)
                             }
-                            className={`flex w-full cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5 text-start text-xs transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ds-pale-green ${
+                            className={`flex w-full cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5 text-start text-xs transition-colors duration-100 ease-out focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ds-pale-green ${
                               isHovered ? "bg-white/15" : "hover:bg-white/[0.06]"
                             }`}
                           >
@@ -900,7 +895,7 @@ export function InteractivePlayground({
                         type="button"
                         aria-expanded={showAllInstances}
                         onClick={() => setShowAllInstances((prev) => !prev)}
-                        className="flex w-full items-center justify-center gap-1.5 border-t border-white/10 bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-ds-pale-green transition-colors hover:bg-white/10"
+                        className="flex w-full items-center justify-center gap-1.5 border-t border-white/10 bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-ds-pale-green transition-colors duration-150 ease-out hover:bg-white/10"
                       >
                         {showAllInstances ? (
                           <>
