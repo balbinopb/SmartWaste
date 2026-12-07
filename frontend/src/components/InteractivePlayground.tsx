@@ -262,7 +262,7 @@ export function InteractivePlayground({
       : "";
 
   return (
-    <section id="playground">
+    <section id="playground" className="scroll-reveal">
       {/* Persistent polite live region for screen-reader detection updates */}
       <div role="status" aria-live="polite" className="sr-only">
         {statusAnnouncement}
@@ -378,26 +378,7 @@ export function InteractivePlayground({
 
         {/* 1-Click Sample Waste Gallery Strip */}
         {inputMode === "upload" && (
-          <div className="border-b border-white/10 bg-black/30 px-5 py-4 sm:px-7">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono-label text-xs uppercase text-ds-muted">
-                Select a waste scene to test immediately, or upload an image
-              </span>
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 rounded-ds-pill border border-ds-border-control-dark bg-white/10 ps-3 pe-3.5 py-1.5 text-xs font-medium text-white transition-[scale,color,background-color,border-color] duration-150 ease-out hover:bg-white/20 enabled:active:scale-[0.96]"
-              >
-                <Upload
-                  className="h-3.5 w-3.5 shrink-0"
-                  strokeWidth={2}
-                  absoluteStrokeWidth
-                  aria-hidden="true"
-                />
-                Upload image
-              </button>
-            </div>
-
+          <div className="border-b border-white/10 bg-black/30 px-5 py-3.5 sm:px-7">
             <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:grid-cols-4">
               {SAMPLE_SCENES.map((scene) => {
                 const selected = activeSampleId === scene.id;
@@ -420,21 +401,16 @@ export function InteractivePlayground({
                         className="h-full w-full object-cover outline outline-1 -outline-offset-1 outline-white/10"
                       />
                     </div>
-                    <div className="bg-ds-primary/95 px-2.5 py-2">
-                      <div className="flex items-center justify-between gap-1.5">
-                        <span className="text-xs font-medium leading-snug text-white">
-                          {scene.title}
-                        </span>
-                        {selected && (
-                          <span
-                            className="h-1.5 w-1.5 shrink-0 rounded-full bg-ds-pale-green"
-                            aria-hidden="true"
-                          />
-                        )}
-                      </div>
-                      <p className="mt-0.5 text-xs leading-snug text-ds-muted">
-                        {scene.subtitle}
-                      </p>
+                    <div className="flex items-center justify-between gap-1.5 bg-ds-primary/95 px-2.5 py-2">
+                      <span className="min-w-0 text-xs font-medium leading-snug text-white">
+                        {scene.title}
+                      </span>
+                      {selected && (
+                        <span
+                          className="h-1.5 w-1.5 shrink-0 rounded-full bg-ds-pale-green"
+                          aria-hidden="true"
+                        />
+                      )}
                     </div>
                   </button>
                 );
@@ -728,24 +704,18 @@ export function InteractivePlayground({
                 </div>
 
                 {isPreviewModel && (
-                  <div className="mt-3 rounded-ds-sm border border-ds-pale-green/25 bg-ds-deep-green/45 p-3 text-xs text-ds-pale-green">
-                    <p className="font-medium text-white">
-                      Pretrained YOLOv8n Preview Active
-                    </p>
-                    <p className="mt-1 leading-relaxed text-white/80">
-                      Running live inference on waste containers. Upload your team&apos;s TACO{" "}
-                      <code className="font-mono text-ds-pale-green">best.pt</code> to{" "}
-                      <a
-                        href="https://huggingface.co/spaces/dafatsq/smartwaste-api/tree/main/models"
-                        target="_blank"
-                        rel="noreferrer"
-                        className="underline underline-offset-2 text-ds-pale-green hover:text-white"
-                      >
-                        HF Spaces models/
-                      </a>{" "}
-                      to switch automatically to the 6-class waste model.
-                    </p>
-                  </div>
+                  <p className="mt-2.5 text-xs leading-relaxed text-ds-muted">
+                    Preview weights active ·{" "}
+                    <a
+                      href="https://huggingface.co/spaces/dafatsq/smartwaste-api/tree/main/models"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-ds-pale-green underline underline-offset-2 hover:text-white"
+                    >
+                      Upload TACO best.pt
+                    </a>{" "}
+                    for 6-class mode.
+                  </p>
                 )}
 
                 {serverState.kind === "model_missing" && (

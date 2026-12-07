@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, RotateCcw, Trash2 } from "lucide-react";
+import { ArrowUpRight, ChevronDown, RotateCcw, Trash2 } from "lucide-react";
 import { getApiBaseUrl } from "@/lib/api";
 import {
   getClassMeta,
@@ -113,9 +113,9 @@ export function ResearchSections({
   }, []);
 
   return (
-    <div className="space-y-24">
+    <div className="space-y-32 sm:space-y-40">
       {/* 1. Session Analytics & Telemetry */}
-      <section id="analytics">
+      <section id="analytics" className="scroll-reveal">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-ds-hairline pb-6">
           <div>
             <p className="font-mono-label text-xs uppercase text-ds-body-muted">
@@ -210,7 +210,7 @@ export function ResearchSections({
         </div>
 
         {/* Charts + Recent Scans */}
-        <div className="mt-8 grid gap-10 lg:grid-cols-3">
+        <div className="scroll-reveal mt-10 grid gap-12 lg:grid-cols-3">
           {/* Bar Breakdown */}
           <div>
             <h3 className="text-base font-medium text-ds-cohere-black">
@@ -346,7 +346,7 @@ export function ResearchSections({
 
       {/* 2. Waste Taxonomy (Soft Stone Mineral Cards) */}
       <section id="taxonomy">
-        <div className="max-w-2xl">
+        <div className="scroll-reveal max-w-2xl">
           <p className="font-mono-label text-xs uppercase text-ds-body-muted">
             02 / Dataset Taxonomy
           </p>
@@ -354,20 +354,19 @@ export function ResearchSections({
             60 TACO categories, distilled into 6 actionable classes.
           </h2>
           <p className="mt-4 text-base leading-relaxed text-ds-body-muted">
-            Raw litter datasets suffer from severe long-tail sparsity. We consolidate the
-            public TACO (Trash Annotations in Context) annotations into six practical waste
-            streams aligned with real campus sorting workflows.
+            We consolidate public TACO litter annotations into six practical waste streams
+            aligned with real campus sorting workflows.
           </p>
         </div>
 
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {WASTE_CLASSES.map((cls, index) => {
             const meta = getClassMeta(cls);
             const info = TAXONOMY_DETAILS[cls];
             return (
               <article
                 key={cls}
-                className="flex flex-col justify-between rounded-ds-sm bg-ds-soft-stone p-7"
+                className="scroll-reveal flex flex-col justify-between rounded-ds-sm bg-ds-soft-stone p-8"
               >
                 <div>
                   <div className="flex items-center justify-between">
@@ -383,8 +382,7 @@ export function ResearchSections({
                   <h3 className="mt-4 font-display text-2xl font-normal text-ds-cohere-black">
                     {meta.label}
                   </h3>
-                  <p className="mt-1 font-mono text-xs text-ds-body-muted">{cls}</p>
-                  <p className="mt-4 text-sm leading-relaxed text-ds-ink">
+                  <p className="mt-3 text-sm leading-relaxed text-ds-ink">
                     {info?.mapped}
                   </p>
                 </div>
@@ -400,11 +398,11 @@ export function ResearchSections({
       {/* 3. Method & System Architecture (Signature Deep Green Band) */}
       <section
         id="architecture"
-        className="relative overflow-hidden rounded-ds-lg bg-ds-deep-green px-6 py-14 text-ds-on-dark sm:px-12 sm:py-20"
+        className="scroll-reveal relative overflow-hidden rounded-ds-lg bg-ds-deep-green px-6 py-16 text-ds-on-dark sm:px-12 sm:py-24"
       >
         <SmartWasteLogo
           tone="green"
-          className="pointer-events-none absolute -end-16 -top-16 h-96 w-96 opacity-[0.09]"
+          className="scroll-watermark pointer-events-none absolute -end-16 -top-16 h-96 w-96 opacity-[0.09]"
         />
         <div className="relative max-w-3xl">
           <p className="inline-flex items-center gap-2 font-mono-label text-xs uppercase text-ds-pale-green">
@@ -415,18 +413,17 @@ export function ResearchSections({
             One-stage detection engineered for zero-cost cloud deployment.
           </h2>
           <p className="mt-4 text-base leading-relaxed text-white/80">
-            Rather than deploying a heavy two-stage Faster R-CNN server, SmartWaste pairs a
-            decoupled Next.js client on Vercel with a lightweight YOLOv8n FastAPI inference
-            service on Hugging Face Spaces — keeping per-request latency low while offloading
+            SmartWaste pairs a decoupled Next.js client on Vercel with a lightweight YOLOv8n
+            FastAPI service on Hugging Face Spaces — keeping inference fast while offloading
             rendering and threshold exploration to the browser.
           </p>
         </div>
 
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {PIPELINE_STEPS.map((item) => (
             <div
               key={item.step}
-              className="rounded-ds-sm border border-white/15 bg-white/[0.04] p-6"
+              className="scroll-reveal rounded-ds-sm border border-white/15 bg-white/[0.04] p-6"
             >
               <span className="font-mono text-xs text-ds-pale-green">
                 STAGE {item.step}
@@ -439,40 +436,52 @@ export function ResearchSections({
           ))}
         </div>
 
-        <div className="mt-10 grid gap-4 border-t border-white/15 pt-8 text-xs text-white/80 sm:grid-cols-3">
-          <div>
-            <span className="font-mono-label uppercase text-ds-pale-green">
-              Abuse &amp; Input Guards
-            </span>
-            <p className="mt-1.5">
-              10 MB payload ceiling, Pillow magic-byte validation, concurrency Semaphore(2),
-              and sliding-window 30 req/min per-IP rate limiting.
-            </p>
+        <details className="group mt-10 border-t border-white/15 pt-6">
+          <summary className="inline-flex cursor-pointer list-none items-center gap-2 font-mono-label text-xs uppercase text-ds-pale-green transition-opacity duration-150 ease-out hover:opacity-80">
+            Security, privacy &amp; checkpoint portability
+            <ChevronDown
+              className="h-4 w-4 shrink-0 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out group-open:rotate-180"
+              strokeWidth={2}
+              absoluteStrokeWidth
+              aria-hidden="true"
+            />
+          </summary>
+
+          <div className="mt-6 grid gap-6 text-xs text-white/80 sm:grid-cols-3">
+            <div>
+              <span className="font-mono-label uppercase text-ds-pale-green">
+                Abuse &amp; Input Guards
+              </span>
+              <p className="mt-1.5">
+                10 MB payload ceiling, Pillow magic-byte validation, concurrency Semaphore(2),
+                and sliding-window 30 req/min per-IP rate limiting.
+              </p>
+            </div>
+            <div>
+              <span className="font-mono-label uppercase text-ds-pale-green">
+                Privacy by Design
+              </span>
+              <p className="mt-1.5">
+                Uploaded photos are decoded in RAM via BytesIO and discarded immediately after
+                inference; scan history stays strictly in your browser.
+              </p>
+            </div>
+            <div>
+              <span className="font-mono-label uppercase text-ds-pale-green">
+                Checkpoint Portability
+              </span>
+              <p className="mt-1.5">
+                Backend auto-detects <code className="font-mono text-white">best.onnx</code>{" "}
+                (ONNX Runtime CPU) with seamless fallback to Ultralytics{" "}
+                <code className="font-mono text-white">best.pt</code>.
+              </p>
+            </div>
           </div>
-          <div>
-            <span className="font-mono-label uppercase text-ds-pale-green">
-              Privacy by Design
-            </span>
-            <p className="mt-1.5">
-              Uploaded photos are decoded in RAM via BytesIO and discarded immediately after
-              inference; scan history stays strictly in your browser.
-            </p>
-          </div>
-          <div>
-            <span className="font-mono-label uppercase text-ds-pale-green">
-              Checkpoint Portability
-            </span>
-            <p className="mt-1.5">
-              Backend auto-detects <code className="font-mono text-white">best.onnx</code>{" "}
-              (ONNX Runtime CPU) with seamless fallback to Ultralytics{" "}
-              <code className="font-mono text-white">best.pt</code>.
-            </p>
-          </div>
-        </div>
+        </details>
       </section>
 
       {/* 4. Research Specifications & Team (Cohere Research-Table Pattern) */}
-      <section id="specs">
+      <section id="specs" className="scroll-reveal">
         <div className="max-w-2xl">
           <p className="font-mono-label text-xs uppercase text-ds-body-muted">
             04 / Technical Specifications &amp; Attribution

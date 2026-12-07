@@ -25,3 +25,120 @@ body {
   font-family: var(--font-ds-mono);
   letter-spacing: 0.06em;
 }
+
+/* ── Staged Hero Entrance (hidden state strictly in `from` so content stays visible) ── */
+@keyframes hero-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes hero-fade-in-up {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+    filter: blur(4px);
+  }
+}
+
+.hero-stagger {
+  animation: hero-fade-in 300ms ease-out both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-stagger {
+    animation-name: hero-fade-in-up;
+  }
+}
+
+.hero-stagger-2 {
+  animation-delay: 100ms;
+}
+
+.hero-stagger-3 {
+  animation-delay: 200ms;
+}
+
+/* ── Native CSS Scroll-Driven Animations (compositor-only, reduced-motion safe) ── */
+.scroll-progress-bar {
+  scale: 0 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Top reading progress hairline synced to root scroll */
+  @supports (animation-timeline: scroll()) {
+    @keyframes scroll-progress-scale {
+      from {
+        scale: 0 1;
+      }
+      to {
+        scale: 1 1;
+      }
+    }
+
+    .scroll-progress-bar {
+      transform-origin: left center;
+      animation: scroll-progress-scale auto linear both;
+      animation-timeline: scroll(root block);
+    }
+
+    [dir="rtl"] .scroll-progress-bar {
+      transform-origin: right center;
+    }
+  }
+
+  /* Scroll-triggered section & card reveals via CSS view() timeline */
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes scroll-reveal-enter {
+      from {
+        opacity: 0;
+        translate: 0 20px;
+        scale: 0.985;
+      }
+      to {
+        opacity: 1;
+        translate: 0 0;
+        scale: 1;
+      }
+    }
+
+    .scroll-reveal {
+      animation: scroll-reveal-enter auto linear both;
+      animation-timeline: view(block);
+      animation-range: entry 0% entry 35%;
+    }
+
+    /* Subtle scroll-linked drift for decorative brand watermarks */
+    @keyframes watermark-drift {
+      from {
+        translate: 0 -24px;
+      }
+      to {
+        translate: 0 24px;
+      }
+    }
+
+    .scroll-watermark {
+      animation: watermark-drift auto linear both;
+      animation-timeline: view(block);
+      animation-range: cover 0% cover 100%;
+    }
+  }
+}
+
+/* Progressive-enhancement IntersectionObserver fallback when native view() is unavailable */
+.scroll-reveal[data-reveal-state="pending"] {
+  opacity: 0;
+  translate: 0 18px;
+  transition-property: opacity, translate;
+  transition-duration: 380ms;
+  transition-timing-function: ease-out;
+}
+
+.scroll-reveal[data-reveal-state="visible"] {
+  opacity: 1;
+  translate: 0 0;
+  transition-property: opacity, translate;
+  transition-duration: 380ms;
+  transition-timing-function: ease-out;
+}

@@ -1,7 +1,6 @@
 "use client";
 
-import { ArrowUpRight, RefreshCw } from "lucide-react";
-import { getApiBaseUrl } from "@/lib/api";
+import { RefreshCw } from "lucide-react";
 import type { ServerState } from "@/lib/types";
 import { SmartWasteLogo } from "./SmartWasteLogo";
 
@@ -50,35 +49,6 @@ export function Navbar({ serverState, onRetryHealth }: NavbarProps) {
         Skip to content
       </a>
 
-      {/* Announcement Strip (scrolls away so sticky header stays compact) */}
-      <div className="flex min-h-9 items-center justify-center bg-ds-cohere-black px-4 py-1.5 text-center text-xs text-ds-on-dark">
-        <p className="leading-snug">
-          <span className="font-mono-label text-xs uppercase text-ds-pale-green">
-            CV Research
-          </span>
-          <span className="mx-2 text-white/30" aria-hidden="true">
-            ·
-          </span>
-          <span className="text-white/90">
-            Telkom University Final Project — YOLOv8n Waste Detection on TACO 6-Class
-          </span>
-          <a
-            href={`${getApiBaseUrl()}/docs`}
-            target="_blank"
-            rel="noreferrer"
-            className="ms-2.5 hidden items-center gap-1 underline underline-offset-4 hover:text-ds-pale-green sm:inline-flex"
-          >
-            API Docs
-            <ArrowUpRight
-              className="h-3.5 w-3.5 shrink-0"
-              strokeWidth={1.5}
-              absoluteStrokeWidth
-              aria-hidden="true"
-            />
-          </a>
-        </p>
-      </div>
-
       {/* 3-Zone Editorial Nav */}
       <header className="sticky top-0 z-30 border-b border-ds-hairline bg-ds-canvas/95 backdrop-blur">
         <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2 sm:px-8">
@@ -86,9 +56,6 @@ export function Navbar({ serverState, onRetryHealth }: NavbarProps) {
             <SmartWasteLogo className="h-8 w-8 shrink-0" />
             <span className="font-display text-lg font-medium tracking-tight text-ds-cohere-black sm:text-xl">
               SmartWaste AI
-            </span>
-            <span className="hidden rounded-ds-xs bg-ds-soft-stone px-2 py-0.5 font-mono-label text-xs uppercase text-ds-body-muted sm:inline-block">
-              v1.0
             </span>
           </a>
 
@@ -133,6 +100,12 @@ export function Navbar({ serverState, onRetryHealth }: NavbarProps) {
             </a>
           </div>
         </div>
+
+        {/* Native CSS scroll-driven reading progress hairline */}
+        <div
+          className="scroll-progress-bar pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-ds-deep-green"
+          aria-hidden="true"
+        />
       </header>
     </>
   );

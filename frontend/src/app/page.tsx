@@ -9,6 +9,7 @@ import { SAMPLE_SCENES, type HistoryEntry, type ServerState } from "@/lib/types"
 import { InteractivePlayground } from "@/components/InteractivePlayground";
 import { Navbar } from "@/components/Navbar";
 import { ResearchSections } from "@/components/ResearchSections";
+import { ScrollRevealObserver } from "@/components/ScrollRevealObserver";
 import { SmartWasteLogo } from "@/components/SmartWasteLogo";
 
 const HISTORY_STORAGE_KEY = "smartwaste_history_v1";
@@ -143,65 +144,70 @@ export default function HomePage() {
 
   return (
     <div id="top" className="min-h-dvh bg-ds-canvas text-ds-ink">
+      <ScrollRevealObserver />
       <Navbar serverState={serverState} onRetryHealth={handleRetryHealth} />
 
       <main id="main-content" className="mx-auto max-w-7xl px-4 sm:px-8">
         {/* Editorial Research Hero + Visual Showcase Strip */}
-        <section className="pb-12 pt-12 sm:pb-16 sm:pt-16">
-          <div className="grid items-end gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.95fr)]">
+        <section className="pb-16 pt-14 sm:pb-24 sm:pt-20">
+          <div className="grid items-end gap-12 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.95fr)]">
             <div>
-              <p className="font-mono-label text-xs uppercase text-ds-deep-green">
-                Object Detection Research · TACO 6-Class · YOLOv8n
-              </p>
-              <h1 className="mt-4 font-display text-4xl font-normal leading-[1.02] tracking-[-0.03em] text-ds-cohere-black sm:text-6xl lg:text-[68px]">
-                Detect and audit real-world waste in a single pass.
-              </h1>
-              <p className="mt-6 max-w-2xl text-base leading-relaxed text-ds-body-muted sm:text-lg">
-                SmartWaste AI pairs a fine-tuned YOLOv8n object detector with an interactive
-                browser canvas — hover individual trash items, toggle waste classes live,
-                and export structured cleanup reports.
-              </p>
+              <div className="hero-stagger">
+                <p className="font-mono-label text-xs uppercase text-ds-deep-green">
+                  Telkom University · YOLOv8n · TACO 6-Class
+                </p>
+                <h1 className="mt-4 font-display text-4xl font-normal leading-[1.02] tracking-[-0.03em] text-ds-cohere-black sm:text-6xl lg:text-[68px]">
+                  Detect and audit real-world waste in a single pass.
+                </h1>
+              </div>
 
-              <div className="mt-8 flex flex-wrap items-center gap-6">
-                <a
-                  href="#playground"
-                  className="inline-flex items-center gap-2 rounded-ds-pill bg-ds-primary ps-6 pe-5 py-3 text-sm font-medium text-ds-on-primary transition-[scale,opacity] duration-150 ease-out hover:opacity-90 not-disabled:active:scale-[0.96]"
-                >
-                  Try Live Playground
-                  <ArrowDown
-                    className="h-4 w-4 shrink-0"
-                    strokeWidth={2}
-                    absoluteStrokeWidth
-                    aria-hidden="true"
-                  />
-                </a>
-                <a
-                  href="#architecture"
-                  className="inline-flex items-center gap-1.5 border-b border-ds-ink pb-0.5 text-sm font-medium text-ds-ink transition-opacity duration-150 ease-out hover:opacity-70"
-                >
-                  Explore Architecture
-                </a>
-                <a
-                  href={`${getApiBaseUrl()}/docs`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-sm text-ds-action-blue underline-offset-4 hover:underline"
-                >
-                  OpenAPI Docs
-                  <ArrowUpRight
-                    className="h-3.5 w-3.5 shrink-0"
-                    strokeWidth={1.5}
-                    absoluteStrokeWidth
-                    aria-hidden="true"
-                  />
-                </a>
+              <div className="hero-stagger hero-stagger-2">
+                <p className="mt-6 max-w-xl text-base leading-relaxed text-ds-body-muted sm:text-lg">
+                  Fine-tuned YOLOv8n waste detection paired with an interactive browser
+                  canvas — isolate trash classes live and export structured reports.
+                </p>
+
+                <div className="mt-9 flex flex-wrap items-center gap-6">
+                  <a
+                    href="#playground"
+                    className="inline-flex items-center gap-2 rounded-ds-pill bg-ds-primary ps-6 pe-5 py-3 text-sm font-medium text-ds-on-primary transition-[scale,opacity] duration-150 ease-out hover:opacity-90 not-disabled:active:scale-[0.96]"
+                  >
+                    Try Live Playground
+                    <ArrowDown
+                      className="h-4 w-4 shrink-0"
+                      strokeWidth={2}
+                      absoluteStrokeWidth
+                      aria-hidden="true"
+                    />
+                  </a>
+                  <a
+                    href="#architecture"
+                    className="inline-flex items-center gap-1.5 border-b border-ds-ink pb-0.5 text-sm font-medium text-ds-ink transition-opacity duration-150 ease-out hover:opacity-70"
+                  >
+                    Explore Architecture
+                  </a>
+                  <a
+                    href={`${getApiBaseUrl()}/docs`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-sm text-ds-action-blue underline-offset-4 hover:underline"
+                  >
+                    OpenAPI Docs
+                    <ArrowUpRight
+                      className="h-3.5 w-3.5 shrink-0"
+                      strokeWidth={1.5}
+                      absoluteStrokeWidth
+                      aria-hidden="true"
+                    />
+                  </a>
+                </div>
               </div>
             </div>
 
             {/* SAM3 / Cohere Hero Media Composition */}
             <a
               href="#playground"
-              className="group grid grid-cols-1 gap-3 min-[420px]:grid-cols-2"
+              className="hero-stagger hero-stagger-3 group grid grid-cols-1 gap-3 min-[420px]:grid-cols-2"
               aria-label="Jump to interactive waste detection playground"
             >
               {SAMPLE_SCENES.slice(0, 2).map((scene, idx) => (
@@ -226,32 +232,6 @@ export default function HomePage() {
               ))}
             </a>
           </div>
-
-          {/* Quiet Research Metadata Strip */}
-          <div className="mt-12 grid grid-cols-2 gap-6 border-t border-ds-hairline pt-6 text-xs sm:grid-cols-4">
-            <div>
-              <div className="font-mono-label uppercase text-ds-body-muted">Detector</div>
-              <div className="mt-1 text-sm text-ds-cohere-black">YOLOv8n · 640px</div>
-            </div>
-            <div>
-              <div className="font-mono-label uppercase text-ds-body-muted">Dataset</div>
-              <div className="mt-1 text-sm text-ds-cohere-black">TACO (60 → 6 classes)</div>
-            </div>
-            <div>
-              <div className="font-mono-label uppercase text-ds-body-muted">
-                Inference API
-              </div>
-              <div className="mt-1 text-sm text-ds-cohere-black">
-                Hugging Face Spaces · ~35 ms
-              </div>
-            </div>
-            <div>
-              <div className="font-mono-label uppercase text-ds-body-muted">Exports</div>
-              <div className="mt-1 text-sm text-ds-cohere-black">
-                Annotated PNG · CSV · JSON
-              </div>
-            </div>
-          </div>
         </section>
 
         {/* Centerpiece Live Playground */}
@@ -261,7 +241,7 @@ export default function HomePage() {
         />
 
         {/* Research Portfolio Sections */}
-        <div className="py-24">
+        <div className="py-28 sm:py-36">
           <ResearchSections
             history={history}
             isPreviewModel={isPreviewModel}
@@ -276,9 +256,9 @@ export default function HomePage() {
       <footer className="relative overflow-hidden bg-ds-primary text-ds-on-dark">
         <SmartWasteLogo
           tone="dark"
-          className="pointer-events-none absolute -bottom-20 -end-12 h-80 w-80 opacity-[0.08]"
+          className="scroll-watermark pointer-events-none absolute -bottom-20 -end-12 h-80 w-80 opacity-[0.08]"
         />
-        <div className="relative mx-auto flex max-w-7xl flex-col justify-between gap-8 px-4 py-14 sm:flex-row sm:items-end sm:px-8">
+        <div className="scroll-reveal relative mx-auto flex max-w-7xl flex-col justify-between gap-8 px-4 py-16 sm:flex-row sm:items-end sm:px-8">
           <div>
             <div className="flex items-center gap-2.5">
               <SmartWasteLogo tone="dark" className="h-7 w-7 shrink-0" />
