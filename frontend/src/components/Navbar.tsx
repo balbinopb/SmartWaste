@@ -28,7 +28,7 @@ export function Navbar({ serverState, onRetryHealth }: NavbarProps) {
     dotClass = "bg-amber-500";
     statusText = "No Checkpoint";
   } else if (serverState.kind === "waking") {
-    dotClass = "bg-amber-400 animate-pulse";
+    dotClass = "bg-amber-400 motion-safe:animate-pulse";
     statusText = "Waking Space";
   } else if (serverState.kind === "offline") {
     dotClass = "bg-ds-error";
@@ -37,37 +37,54 @@ export function Navbar({ serverState, onRetryHealth }: NavbarProps) {
 
   return (
     <div className="sticky top-0 z-30">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2 focus:z-50 focus:rounded-ds-pill focus:bg-ds-primary focus:px-4 focus:py-2 focus:text-xs focus:font-medium focus:text-ds-on-primary focus:outline-2 focus:outline-offset-2 focus:outline-ds-focus-blue"
+      >
+        Skip to content
+      </a>
+
       {/* Announcement Strip */}
-      <div className="flex h-9 items-center justify-center bg-ds-cohere-black px-4 text-center text-xs text-ds-on-dark">
-        <p className="truncate">
-          <span className="font-mono-label text-[11px] uppercase text-ds-coral">
+      <div className="flex min-h-9 items-center justify-center bg-ds-cohere-black px-4 py-1.5 text-center text-xs text-ds-on-dark">
+        <p className="leading-snug">
+          <span className="font-mono-label text-xs uppercase text-ds-coral">
             CV Research
           </span>
-          <span className="mx-2 text-white/30">·</span>
-          <span className="text-white/85">
+          <span className="mx-2 text-white/30" aria-hidden="true">
+            ·
+          </span>
+          <span className="text-white/90">
             Telkom University Final Project — YOLOv8n Waste Detection on TACO 6-Class
           </span>
           <a
             href={`${getApiBaseUrl()}/docs`}
             target="_blank"
             rel="noreferrer"
-            className="ml-2.5 hidden items-center gap-0.5 underline underline-offset-4 hover:text-ds-pale-green sm:inline-flex"
+            className="ml-2.5 hidden items-center gap-1 underline underline-offset-4 hover:text-ds-pale-green sm:inline-flex"
           >
             API Docs
-            <ArrowUpRight className="h-3 w-3" />
+            <ArrowUpRight
+              className="h-3.5 w-3.5"
+              strokeWidth={1.5}
+              absoluteStrokeWidth
+              aria-hidden="true"
+            />
           </a>
         </p>
       </div>
 
       {/* 3-Zone Editorial Nav */}
       <header className="border-b border-ds-hairline bg-ds-canvas/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-8">
+        <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:px-8">
           <a href="#top" className="flex items-center gap-2.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-ds-deep-green" />
+            <span
+              className="h-2.5 w-2.5 shrink-0 rounded-full bg-ds-deep-green"
+              aria-hidden="true"
+            />
             <span className="font-display text-lg font-medium tracking-tight text-ds-cohere-black">
               SmartWaste AI
             </span>
-            <span className="hidden rounded-ds-xl border border-ds-hairline px-2 py-0.5 font-mono-label text-[10px] uppercase text-ds-slate sm:inline-block">
+            <span className="hidden rounded-ds-xl border border-ds-hairline px-2 py-0.5 font-mono-label text-xs uppercase text-ds-body-muted sm:inline-block">
               v1.0
             </span>
           </a>
@@ -91,12 +108,17 @@ export function Navbar({ serverState, onRetryHealth }: NavbarProps) {
             <button
               type="button"
               onClick={onRetryHealth}
-              title="Refresh Hugging Face Space API status"
-              className="inline-flex items-center gap-2 rounded-ds-pill border border-ds-hairline bg-ds-canvas px-3 py-1.5 text-xs text-ds-ink transition-colors hover:border-ds-primary"
+              aria-label={`${statusText} — Refresh Hugging Face Space API status`}
+              className="inline-flex items-center gap-2 rounded-ds-pill border border-ds-hairline bg-ds-canvas ps-3 pe-2.5 py-1.5 text-xs text-ds-ink transition-colors hover:border-ds-primary"
             >
-              <span className={`h-2 w-2 rounded-full ${dotClass}`} />
+              <span className={`h-2 w-2 shrink-0 rounded-full ${dotClass}`} aria-hidden="true" />
               <span className="hidden sm:inline">{statusText}</span>
-              <RefreshCw className="h-3 w-3 text-ds-slate" />
+              <RefreshCw
+                className="h-3.5 w-3.5 shrink-0 text-ds-body-muted"
+                strokeWidth={1.75}
+                absoluteStrokeWidth
+                aria-hidden="true"
+              />
             </button>
 
             <a

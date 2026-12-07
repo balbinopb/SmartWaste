@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Trash2 } from "lucide-react";
+import { ArrowUpRight, RotateCcw, Trash2 } from "lucide-react";
 import { getApiBaseUrl } from "@/lib/api";
 import {
   getClassMeta,
@@ -11,7 +11,10 @@ import {
 
 interface ResearchSectionsProps {
   history: HistoryEntry[];
+  isPreviewModel: boolean;
+  canUndoClear: boolean;
   onClearHistory: () => void;
+  onUndoClearHistory: () => void;
 }
 
 const TAXONOMY_DETAILS: Record<string, { mapped: string; recycling: string }> = {
@@ -66,7 +69,10 @@ const PIPELINE_STEPS = [
 
 export function ResearchSections({
   history,
+  isPreviewModel,
+  canUndoClear,
   onClearHistory,
+  onUndoClearHistory,
 }: ResearchSectionsProps) {
   const allDetections = history.flatMap((h) => h.detections);
   const { counts, averageConfidence, activeCategories } =
@@ -108,26 +114,55 @@ export function ResearchSections({
   return (
     <div className="space-y-24">
       {/* 1. Session Analytics & Telemetry */}
-      <section id="analytics" className="scroll-mt-28">
+      <section id="analytics">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-ds-hairline pb-6">
           <div>
-            <p className="font-mono-label text-xs uppercase text-ds-slate">
+            <p className="font-mono-label text-xs uppercase text-ds-body-muted">
               01 / Live Session Telemetry
             </p>
             <h2 className="mt-2 font-display text-3xl font-normal text-ds-cohere-black sm:text-5xl">
               Inspection analytics
             </h2>
           </div>
-          {history.length > 0 && (
-            <button
-              type="button"
-              onClick={onClearHistory}
-              className="inline-flex items-center gap-1.5 rounded-ds-pill border border-ds-hairline px-4 py-2 text-xs font-medium text-ds-body-muted transition-colors hover:border-ds-primary hover:text-ds-cohere-black"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              Reset session log
-            </button>
-          )}
+
+          <div className="flex items-center gap-3">
+            <div role="status" aria-live="polite">
+              {canUndoClear && history.length === 0 && (
+                <div className="inline-flex items-center gap-2.5 rounded-ds-pill border border-ds-hairline bg-ds-soft-stone px-3.5 py-1.5 text-xs text-ds-ink">
+                  <span>Session log cleared.</span>
+                  <button
+                    type="button"
+                    onClick={onUndoClearHistory}
+                    className="inline-flex items-center gap-1 font-medium text-ds-action-blue underline underline-offset-2 hover:opacity-80"
+                  >
+                    <RotateCcw
+                      className="h-3.5 w-3.5"
+                      strokeWidth={2}
+                      absoluteStrokeWidth
+                      aria-hidden="true"
+                    />
+                    Undo
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {history.length > 0 && (
+              <button
+                type="button"
+                onClick={onClearHistory}
+                className="inline-flex items-center gap-1.5 rounded-ds-pill border border-ds-error/30 ps-3.5 pe-4 py-2 text-xs font-medium text-ds-error transition-colors hover:border-ds-error hover:bg-ds-error/5"
+              >
+                <Trash2
+                  className="h-3.5 w-3.5 shrink-0"
+                  strokeWidth={2}
+                  absoluteStrokeWidth
+                  aria-hidden="true"
+                />
+                Clear session log
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Unframed Rule-Separated Stat Strip */}
@@ -136,8 +171,8 @@ export function ResearchSections({
             { label: "Total objects", value: String(total), sub: "Filtered detections" },
             {
               label: "Categories active",
-              value: `${activeCategories} / 6`,
-              sub: "TACO waste taxonomy",
+              value: isPreviewModel ? String(activeCategories) : `${activeCategories} / 6`,
+              sub: isPreviewModel ? "Detected in COCO preview" : "Of 6 TACO waste classes",
             },
             {
               label: "Images analyzed",
@@ -152,17 +187,20 @@ export function ResearchSections({
                   : history.length > 0
                     ? `${avgLatency.toFixed(0)} ms`
                     : "—",
-              sub: history.length > 0 ? `${avgLatency.toFixed(0)} ms mean latency` : "Run a scan above",
+              sub:
+                history.length > 0
+                  ? `${avgLatency.toFixed(0)} ms mean latency`
+                  : "Run a scan above",
             },
           ].map((stat, idx) => (
             <div
               key={stat.label}
               className={`py-6 ${idx > 0 ? "sm:border-l sm:border-ds-hairline sm:pl-6" : ""} pr-4`}
             >
-              <div className="font-mono-label text-[11px] uppercase text-ds-slate">
+              <div className="font-mono-label text-xs uppercase text-ds-body-muted">
                 {stat.label}
               </div>
-              <div className="mt-2 font-display text-3xl font-normal text-ds-cohere-black sm:text-4xl">
+              <div className="mt-2 font-display text-3xl font-normal tabular-nums text-ds-cohere-black sm:text-4xl">
                 {stat.value}
               </div>
               <div className="mt-1 text-xs text-ds-body-muted">{stat.sub}</div>
@@ -190,11 +228,13 @@ export function ResearchSections({
                     <div key={cls}>
                       <div className="flex justify-between text-xs">
                         <span className="text-ds-ink">{meta.label}</span>
-                        <span className="font-mono text-ds-slate">{count}</span>
+                        <span className="font-mono tabular-nums text-ds-body-muted">
+                          {count}
+                        </span>
                       </div>
                       <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-ds-soft-stone">
                         <div
-                          className="h-full rounded-full transition-all duration-300"
+                          className="h-full rounded-full transition-[width] duration-300"
                           style={{ width: `${pct}%`, backgroundColor: meta.color }}
                         />
                       </div>
@@ -212,19 +252,19 @@ export function ResearchSections({
             </h3>
             {total === 0 ? (
               <p className="mt-3 text-sm text-ds-body-muted">
-                Proportional breakdown across the 6 TACO categories appears here after your
-                first detection.
+                Proportional breakdown across detected waste categories appears here after
+                your first scan.
               </p>
             ) : (
               <div className="mt-4 flex items-center gap-6">
                 <div className="relative flex h-40 w-40 shrink-0 items-center justify-center">
-                  <svg viewBox="0 0 160 160" className="h-full w-full -rotate-90">
+                  <svg viewBox="0 0 160 160" className="h-full w-full -rotate-90" aria-hidden="true">
                     <circle
                       cx="80"
                       cy="80"
                       r={radius}
                       fill="none"
-                      stroke="#eeece7"
+                      className="stroke-ds-soft-stone"
                       strokeWidth="18"
                     />
                     {segments.map((seg) => (
@@ -242,8 +282,10 @@ export function ResearchSections({
                     ))}
                   </svg>
                   <div className="absolute text-center">
-                    <div className="font-display text-2xl text-ds-cohere-black">{total}</div>
-                    <div className="font-mono-label text-[10px] uppercase text-ds-slate">
+                    <div className="font-display text-2xl tabular-nums text-ds-cohere-black">
+                      {total}
+                    </div>
+                    <div className="font-mono-label text-xs uppercase text-ds-body-muted">
                       items
                     </div>
                   </div>
@@ -252,11 +294,12 @@ export function ResearchSections({
                   {segments.map((seg) => (
                     <li key={seg.cls} className="flex items-center gap-2">
                       <span
-                        className="h-2 w-2 rounded-full"
+                        className="h-2 w-2 shrink-0 rounded-full"
                         style={{ backgroundColor: seg.color }}
+                        aria-hidden="true"
                       />
                       <span className="text-ds-ink">{seg.label}</span>
-                      <span className="font-mono text-ds-slate">
+                      <span className="font-mono tabular-nums text-ds-body-muted">
                         {Math.round((seg.count / total) * 100)}%
                       </span>
                     </li>
@@ -283,10 +326,13 @@ export function ResearchSections({
                     key={item.id}
                     className="flex items-center justify-between gap-3 py-2.5"
                   >
-                    <span className="truncate font-medium text-ds-ink">
+                    <span
+                      title={item.filename}
+                      className="min-w-0 truncate font-medium text-ds-ink"
+                    >
                       {item.filename}
                     </span>
-                    <span className="shrink-0 font-mono text-ds-slate">
+                    <span className="shrink-0 font-mono tabular-nums text-ds-body-muted">
                       {item.detections.length} obj · {item.inferenceMs.toFixed(0)}ms
                     </span>
                   </div>
@@ -298,9 +344,9 @@ export function ResearchSections({
       </section>
 
       {/* 2. Waste Taxonomy (Soft Stone Mineral Cards) */}
-      <section id="taxonomy" className="scroll-mt-28">
+      <section id="taxonomy">
         <div className="max-w-2xl">
-          <p className="font-mono-label text-xs uppercase text-ds-slate">
+          <p className="font-mono-label text-xs uppercase text-ds-body-muted">
             02 / Dataset Taxonomy
           </p>
           <h2 className="mt-2 font-display text-3xl font-normal text-ds-cohere-black sm:text-5xl">
@@ -324,12 +370,13 @@ export function ResearchSections({
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs text-ds-slate">
+                    <span className="font-mono text-xs text-ds-body-muted">
                       CLASS 0{index}
                     </span>
                     <span
-                      className="h-3 w-3 rounded-full"
+                      className="h-3 w-3 shrink-0 rounded-full"
                       style={{ backgroundColor: meta.color }}
+                      aria-hidden="true"
                     />
                   </div>
                   <h3 className="mt-4 font-display text-2xl font-normal text-ds-cohere-black">
@@ -352,7 +399,7 @@ export function ResearchSections({
       {/* 3. Method & System Architecture (Signature Deep Green Band) */}
       <section
         id="architecture"
-        className="scroll-mt-28 rounded-ds-lg bg-ds-deep-green px-6 py-14 text-ds-on-dark sm:px-12 sm:py-20"
+        className="rounded-ds-lg bg-ds-deep-green px-6 py-14 text-ds-on-dark sm:px-12 sm:py-20"
       >
         <div className="max-w-3xl">
           <p className="font-mono-label text-xs uppercase text-ds-pale-green">
@@ -361,7 +408,7 @@ export function ResearchSections({
           <h2 className="mt-3 font-display text-3xl font-normal leading-tight text-white sm:text-5xl">
             One-stage detection engineered for zero-cost cloud deployment.
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-white/75">
+          <p className="mt-4 text-base leading-relaxed text-white/80">
             Rather than deploying a heavy two-stage Faster R-CNN server, SmartWaste pairs a
             decoupled Next.js client on Vercel with a lightweight YOLOv8n FastAPI inference
             service on Hugging Face Spaces — keeping per-request latency low while offloading
@@ -381,12 +428,12 @@ export function ResearchSections({
               <h3 className="mt-3 font-display text-xl font-normal text-white">
                 {item.title}
               </h3>
-              <p className="mt-3 text-sm leading-relaxed text-white/75">{item.body}</p>
+              <p className="mt-3 text-sm leading-relaxed text-white/80">{item.body}</p>
             </div>
           ))}
         </div>
 
-        <div className="mt-10 grid gap-4 border-t border-white/15 pt-8 text-xs text-white/75 sm:grid-cols-3">
+        <div className="mt-10 grid gap-4 border-t border-white/15 pt-8 text-xs text-white/80 sm:grid-cols-3">
           <div>
             <span className="font-mono-label uppercase text-ds-pale-green">
               Abuse &amp; Input Guards
@@ -419,9 +466,9 @@ export function ResearchSections({
       </section>
 
       {/* 4. Research Specifications & Team (Cohere Research-Table Pattern) */}
-      <section id="specs" className="scroll-mt-28">
+      <section id="specs">
         <div className="max-w-2xl">
-          <p className="font-mono-label text-xs uppercase text-ds-slate">
+          <p className="font-mono-label text-xs uppercase text-ds-body-muted">
             04 / Technical Specifications &amp; Attribution
           </p>
           <h2 className="mt-2 font-display text-3xl font-normal text-ds-cohere-black sm:text-5xl">
@@ -465,25 +512,30 @@ export function ResearchSections({
           ].map((row) => (
             <div
               key={row.key}
-              className="grid items-center gap-3 py-5 sm:grid-cols-[200px_1fr_auto]"
+              className="grid items-center gap-3 py-5 sm:grid-cols-[200px_minmax(0,1fr)_auto]"
             >
               <div className="font-medium text-ds-cohere-black">{row.key}</div>
-              <div className="text-sm text-ds-body-muted">
+              <div className="min-w-0 text-sm text-ds-body-muted">
                 {row.href ? (
                   <a
                     href={row.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-ds-action-blue underline underline-offset-4 hover:opacity-80"
+                    className="inline-flex items-center gap-1 break-all text-ds-action-blue underline underline-offset-4 hover:opacity-80"
                   >
                     <span className="font-mono text-xs">{row.val}</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" />
+                    <ArrowUpRight
+                      className="h-3.5 w-3.5 shrink-0"
+                      strokeWidth={1.5}
+                      absoluteStrokeWidth
+                      aria-hidden="true"
+                    />
                   </a>
                 ) : (
                   row.val
                 )}
               </div>
-              <span className="w-fit rounded-ds-xl border border-ds-hairline px-2.5 py-0.5 font-mono-label text-[10px] uppercase text-ds-slate">
+              <span className="w-fit rounded-ds-xl border border-ds-hairline px-2.5 py-0.5 font-mono-label text-xs uppercase text-ds-body-muted">
                 {row.tag}
               </span>
             </div>

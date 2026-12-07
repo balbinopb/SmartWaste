@@ -2,7 +2,13 @@
 @import "./design-tokens.css";
 
 html {
-  scroll-behavior: smooth;
+  scroll-padding-block-start: 6.75rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {

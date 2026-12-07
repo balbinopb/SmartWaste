@@ -66,6 +66,7 @@ function writeHistory(next: HistoryEntry[]) {
 export default function HomePage() {
   const [serverState, setServerState] = useState<ServerState>({ kind: "checking" });
   const [healthCycle, setHealthCycle] = useState<number>(0);
+  const [undoSnapshot, setUndoSnapshot] = useState<HistoryEntry[] | null>(null);
 
   const history = useSyncExternalStore(
     subscribeHistory,
@@ -74,13 +75,25 @@ export default function HomePage() {
   );
 
   const handleAddHistory = useCallback((entry: HistoryEntry) => {
+    setUndoSnapshot(null);
     const current = getHistorySnapshot();
     writeHistory([entry, ...current]);
   }, []);
 
   const handleClearHistory = useCallback(() => {
+    const current = getHistorySnapshot();
+    if (current.length > 0) {
+      setUndoSnapshot(current);
+    }
     writeHistory([]);
   }, []);
+
+  const handleUndoClearHistory = useCallback(() => {
+    if (undoSnapshot && undoSnapshot.length > 0) {
+      writeHistory(undoSnapshot);
+    }
+    setUndoSnapshot(null);
+  }, [undoSnapshot]);
 
   const handleRetryHealth = useCallback(() => {
     setServerState({ kind: "checking" });
@@ -124,14 +137,17 @@ export default function HomePage() {
     };
   }, [healthCycle]);
 
+  const isPreviewModel =
+    serverState.kind === "ready" && serverState.health.runtime === "ultralytics-preview";
+
   return (
     <div id="top" className="min-h-screen bg-ds-canvas text-ds-ink">
       <Navbar serverState={serverState} onRetryHealth={handleRetryHealth} />
 
-      <main className="mx-auto max-w-7xl px-4 sm:px-8">
+      <main id="main-content" className="mx-auto max-w-7xl px-4 sm:px-8">
         {/* Editorial Research Hero + Visual Showcase Strip */}
         <section className="pb-12 pt-12 sm:pb-16 sm:pt-16">
-          <div className="grid items-end gap-10 lg:grid-cols-[1.25fr_0.95fr]">
+          <div className="grid items-end gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.95fr)]">
             <div>
               <p className="font-mono-label text-xs uppercase text-ds-deep-green">
                 Object Detection Research · TACO 6-Class · YOLOv8n
@@ -148,10 +164,15 @@ export default function HomePage() {
               <div className="mt-8 flex flex-wrap items-center gap-6">
                 <a
                   href="#playground"
-                  className="inline-flex items-center gap-2 rounded-ds-pill bg-ds-primary px-6 py-3 text-sm font-medium text-ds-on-primary transition-opacity hover:opacity-90"
+                  className="inline-flex items-center gap-2 rounded-ds-pill bg-ds-primary ps-6 pe-5 py-3 text-sm font-medium text-ds-on-primary transition-opacity hover:opacity-90"
                 >
                   Try Live Playground
-                  <ArrowDown className="h-4 w-4" />
+                  <ArrowDown
+                    className="h-4 w-4 shrink-0"
+                    strokeWidth={2}
+                    absoluteStrokeWidth
+                    aria-hidden="true"
+                  />
                 </a>
                 <a
                   href="#architecture"
@@ -166,7 +187,12 @@ export default function HomePage() {
                   className="inline-flex items-center gap-1 text-sm text-ds-action-blue underline-offset-4 hover:underline"
                 >
                   OpenAPI Docs
-                  <ArrowUpRight className="h-3.5 w-3.5" />
+                  <ArrowUpRight
+                    className="h-3.5 w-3.5 shrink-0"
+                    strokeWidth={1.5}
+                    absoluteStrokeWidth
+                    aria-hidden="true"
+                  />
                 </a>
               </div>
             </div>
@@ -180,19 +206,19 @@ export default function HomePage() {
               {SAMPLE_SCENES.slice(0, 2).map((scene, idx) => (
                 <div
                   key={scene.id}
-                  className="relative overflow-hidden rounded-ds-lg border border-ds-hairline bg-ds-soft-stone"
+                  className="relative overflow-hidden rounded-ds-lg bg-ds-soft-stone outline outline-1 -outline-offset-1 outline-black/10"
                 >
                   <div className="aspect-[4/3] overflow-hidden">
                     <img
                       src={scene.path}
                       alt={scene.title}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      className="h-full w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"
                     />
                   </div>
-                  <div className="flex items-center justify-between bg-ds-primary px-3.5 py-2.5 text-xs text-white">
-                    <span className="truncate font-medium">{scene.title}</span>
-                    <span className="font-mono text-[10px] text-ds-pale-green">
-                      {idx === 0 ? "LIVE DEMO" : "TEST SCENE"}
+                  <div className="flex items-center justify-between gap-2 bg-ds-primary px-3.5 py-2.5 text-xs text-white">
+                    <span className="font-medium leading-snug">{scene.title}</span>
+                    <span className="shrink-0 font-mono text-xs text-ds-pale-green">
+                      {idx === 0 ? "LIVE" : "SAMPLE"}
                     </span>
                   </div>
                 </div>
@@ -203,21 +229,23 @@ export default function HomePage() {
           {/* Quiet Research Metadata Strip */}
           <div className="mt-12 grid grid-cols-2 gap-6 border-t border-ds-hairline pt-6 text-xs sm:grid-cols-4">
             <div>
-              <div className="font-mono-label uppercase text-ds-muted">Detector</div>
+              <div className="font-mono-label uppercase text-ds-body-muted">Detector</div>
               <div className="mt-1 text-sm text-ds-cohere-black">YOLOv8n · 640px</div>
             </div>
             <div>
-              <div className="font-mono-label uppercase text-ds-muted">Dataset</div>
+              <div className="font-mono-label uppercase text-ds-body-muted">Dataset</div>
               <div className="mt-1 text-sm text-ds-cohere-black">TACO (60 → 6 classes)</div>
             </div>
             <div>
-              <div className="font-mono-label uppercase text-ds-muted">Inference API</div>
+              <div className="font-mono-label uppercase text-ds-body-muted">
+                Inference API
+              </div>
               <div className="mt-1 text-sm text-ds-cohere-black">
                 Hugging Face Spaces · ~35 ms
               </div>
             </div>
             <div>
-              <div className="font-mono-label uppercase text-ds-muted">Exports</div>
+              <div className="font-mono-label uppercase text-ds-body-muted">Exports</div>
               <div className="mt-1 text-sm text-ds-cohere-black">
                 Annotated PNG · CSV · JSON
               </div>
@@ -233,7 +261,13 @@ export default function HomePage() {
 
         {/* Research Portfolio Sections */}
         <div className="py-24">
-          <ResearchSections history={history} onClearHistory={handleClearHistory} />
+          <ResearchSections
+            history={history}
+            isPreviewModel={isPreviewModel}
+            canUndoClear={undoSnapshot !== null}
+            onClearHistory={handleClearHistory}
+            onUndoClearHistory={handleUndoClearHistory}
+          />
         </div>
       </main>
 
@@ -258,25 +292,43 @@ export default function HomePage() {
               href="https://github.com/balbinopb/SmartWaste"
               target="_blank"
               rel="noreferrer"
-              className="hover:text-white"
+              className="inline-flex items-center gap-1 hover:text-white"
             >
-              GitHub Repo ↗
+              GitHub Repo
+              <ArrowUpRight
+                className="h-3.5 w-3.5 shrink-0"
+                strokeWidth={1.5}
+                absoluteStrokeWidth
+                aria-hidden="true"
+              />
             </a>
             <a
               href={`${getApiBaseUrl()}/health`}
               target="_blank"
               rel="noreferrer"
-              className="hover:text-white"
+              className="inline-flex items-center gap-1 hover:text-white"
             >
-              API Health ↗
+              API Health
+              <ArrowUpRight
+                className="h-3.5 w-3.5 shrink-0"
+                strokeWidth={1.5}
+                absoluteStrokeWidth
+                aria-hidden="true"
+              />
             </a>
             <a
               href={`${getApiBaseUrl()}/docs`}
               target="_blank"
               rel="noreferrer"
-              className="hover:text-white"
+              className="inline-flex items-center gap-1 hover:text-white"
             >
-              Swagger Docs ↗
+              Swagger Docs
+              <ArrowUpRight
+                className="h-3.5 w-3.5 shrink-0"
+                strokeWidth={1.5}
+                absoluteStrokeWidth
+                aria-hidden="true"
+              />
             </a>
           </div>
         </div>

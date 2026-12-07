@@ -108,7 +108,8 @@ export function DetectionCanvas({
         ctx.fillStyle = meta.color;
         ctx.fillRect(labelX, labelY, labelW, labelH);
 
-        ctx.fillStyle = "#ffffff";
+        // Dark ink (#17171c) on bright class fills guarantees >6.5:1 WCAG AA/AAA contrast
+        ctx.fillStyle = "#17171c";
         ctx.textBaseline = "middle";
         ctx.fillText(text, labelX + padX, labelY + labelH / 2);
 
@@ -177,7 +178,7 @@ export function DetectionCanvas({
       ref={resolvedRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={() => onHoverId?.(null)}
-      className={`h-auto max-h-[520px] w-full rounded-ds-sm bg-black/40 object-contain ${
+      className={`h-auto max-h-[520px] w-full rounded-ds-sm bg-black/40 object-contain outline outline-1 -outline-offset-1 outline-white/10 ${
         detections.length > 0 ? "cursor-crosshair" : ""
       }`}
       aria-label="Interactive annotated waste detection canvas"

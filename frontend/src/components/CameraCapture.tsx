@@ -56,7 +56,9 @@ export function CameraCapture({ disabled, onCaptureFrame }: CameraCaptureProps) 
       setIsActive(true);
     } catch (err) {
       setCameraError(
-        err instanceof Error ? err.message : "Camera permission denied or unavailable."
+        err instanceof Error
+          ? `${err.message}. Allow camera access in your browser settings and try again.`
+          : "Camera permission denied or unavailable. Allow access and retry."
       );
     }
   };
@@ -124,7 +126,12 @@ export function CameraCapture({ disabled, onCaptureFrame }: CameraCaptureProps) 
         />
         {!isActive && (
           <div className="flex flex-col items-center gap-2 p-6 text-center">
-            <Camera className="h-7 w-7 text-ds-pale-green" />
+            <Camera
+              className="h-7 w-7 text-ds-pale-green"
+              strokeWidth={1.75}
+              absoluteStrokeWidth
+              aria-hidden="true"
+            />
             <p className="text-sm font-medium text-white">Live camera stream inactive</p>
             <p className="max-w-sm text-xs text-ds-muted">
               Enable your laptop or phone camera to run snapshot or sequential live
@@ -133,27 +140,37 @@ export function CameraCapture({ disabled, onCaptureFrame }: CameraCaptureProps) 
           </div>
         )}
         {isAutoScanning && (
-          <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-ds-pill bg-ds-deep-green px-3 py-1 font-mono-label text-[11px] uppercase text-ds-pale-green">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-ds-pale-green" />
+          <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-ds-pill bg-ds-deep-green px-3 py-1 font-mono-label text-xs uppercase text-ds-pale-green">
+            <span
+              className="h-2 w-2 rounded-full bg-ds-pale-green motion-safe:animate-pulse"
+              aria-hidden="true"
+            />
             Auto-Scan Active
           </span>
         )}
       </div>
 
-      {cameraError && (
-        <p className="rounded-ds-sm border border-ds-coral/40 bg-ds-coral/10 px-3 py-2 text-xs text-ds-coral-soft">
-          {cameraError}
-        </p>
-      )}
+      <div role="alert" aria-live="assertive">
+        {cameraError && (
+          <p className="rounded-ds-sm border border-ds-coral/40 bg-ds-coral/10 px-3 py-2 text-xs text-ds-coral-soft">
+            {cameraError}
+          </p>
+        )}
+      </div>
 
       <div className="flex flex-wrap gap-2.5">
         {!isActive ? (
           <button
             type="button"
             onClick={startCamera}
-            className="inline-flex items-center gap-2 rounded-ds-pill bg-ds-canvas px-5 py-2.5 text-sm font-medium text-ds-primary transition-opacity hover:opacity-90"
+            className="inline-flex items-center gap-2 rounded-ds-pill bg-ds-canvas ps-4 pe-5 py-2.5 text-sm font-medium text-ds-primary transition-opacity hover:opacity-90"
           >
-            <Camera className="h-4 w-4" />
+            <Camera
+              className="h-4 w-4 shrink-0"
+              strokeWidth={2}
+              absoluteStrokeWidth
+              aria-hidden="true"
+            />
             Enable Camera
           </button>
         ) : (
@@ -162,17 +179,23 @@ export function CameraCapture({ disabled, onCaptureFrame }: CameraCaptureProps) 
               type="button"
               disabled={disabled || isCapturing || isAutoScanning}
               onClick={captureSingle}
-              className="inline-flex items-center gap-2 rounded-ds-pill bg-ds-canvas px-5 py-2.5 text-sm font-medium text-ds-primary transition-opacity hover:opacity-90 disabled:opacity-40"
+              className="inline-flex items-center gap-2 rounded-ds-pill bg-ds-canvas ps-4 pe-5 py-2.5 text-sm font-medium text-ds-primary transition-opacity hover:opacity-90 disabled:opacity-40"
             >
-              <Camera className="h-4 w-4" />
+              <Camera
+                className="h-4 w-4 shrink-0"
+                strokeWidth={2}
+                absoluteStrokeWidth
+                aria-hidden="true"
+              />
               {isCapturing ? "Analyzing…" : "Capture & Detect"}
             </button>
 
             <button
               type="button"
               disabled={disabled}
+              aria-pressed={isAutoScanning}
               onClick={toggleAutoScan}
-              className={`inline-flex items-center gap-2 rounded-ds-pill border px-4 py-2.5 text-sm font-medium transition-colors disabled:opacity-40 ${
+              className={`inline-flex items-center gap-2 rounded-ds-pill border ps-3.5 pe-4 py-2.5 text-sm font-medium transition-colors disabled:opacity-40 ${
                 isAutoScanning
                   ? "border-ds-coral bg-ds-coral/20 text-ds-coral-soft"
                   : "border-white/25 text-white hover:bg-white/10"
@@ -180,11 +203,23 @@ export function CameraCapture({ disabled, onCaptureFrame }: CameraCaptureProps) 
             >
               {isAutoScanning ? (
                 <>
-                  <Square className="h-3.5 w-3.5" /> Stop Auto-Scan
+                  <Square
+                    className="h-3.5 w-3.5 shrink-0"
+                    strokeWidth={2}
+                    absoluteStrokeWidth
+                    aria-hidden="true"
+                  />
+                  Stop Auto-Scan
                 </>
               ) : (
                 <>
-                  <Play className="h-3.5 w-3.5" /> Live Auto-Scan
+                  <Play
+                    className="h-3.5 w-3.5 shrink-0 translate-x-px"
+                    strokeWidth={2}
+                    absoluteStrokeWidth
+                    aria-hidden="true"
+                  />
+                  Live Auto-Scan
                 </>
               )}
             </button>
@@ -192,9 +227,14 @@ export function CameraCapture({ disabled, onCaptureFrame }: CameraCaptureProps) 
             <button
               type="button"
               onClick={stopCamera}
-              className="inline-flex items-center gap-2 rounded-ds-pill border border-white/15 px-4 py-2.5 text-sm text-ds-muted hover:text-white"
+              className="inline-flex items-center gap-2 rounded-ds-pill border border-white/15 ps-3.5 pe-4 py-2.5 text-sm text-ds-muted transition-colors hover:text-white"
             >
-              <CameraOff className="h-4 w-4" />
+              <CameraOff
+                className="h-4 w-4 shrink-0"
+                strokeWidth={1.75}
+                absoluteStrokeWidth
+                aria-hidden="true"
+              />
               Stop
             </button>
           </>
