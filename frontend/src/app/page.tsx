@@ -1,13 +1,14 @@
 "use client";
 
+/* eslint-disable @next/next/no-img-element */
+
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { fetchHealth } from "@/lib/api";
-import type { HistoryEntry, ServerState } from "@/lib/types";
-import { AboutView } from "@/components/AboutView";
-import { AnalyticsView } from "@/components/AnalyticsView";
-import { DashboardView } from "@/components/DashboardView";
-import { DetectView } from "@/components/DetectView";
-import { Sidebar, type NavTab } from "@/components/Sidebar";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { fetchHealth, getApiBaseUrl } from "@/lib/api";
+import { SAMPLE_SCENES, type HistoryEntry, type ServerState } from "@/lib/types";
+import { InteractivePlayground } from "@/components/InteractivePlayground";
+import { Navbar } from "@/components/Navbar";
+import { ResearchSections } from "@/components/ResearchSections";
 
 const HISTORY_STORAGE_KEY = "smartwaste_history_v1";
 const EMPTY_HISTORY: HistoryEntry[] = [];
@@ -63,7 +64,6 @@ function writeHistory(next: HistoryEntry[]) {
 }
 
 export default function HomePage() {
-  const [activeTab, setActiveTab] = useState<NavTab>("dashboard");
   const [serverState, setServerState] = useState<ServerState>({ kind: "checking" });
   const [healthCycle, setHealthCycle] = useState<number>(0);
 
@@ -87,7 +87,6 @@ export default function HomePage() {
     setHealthCycle((c) => c + 1);
   }, []);
 
-  // Poll /health with gentle wakeup retries for Hugging Face Spaces 48h sleep
   useEffect(() => {
     const controller = new AbortController();
     let cancelled = false;
@@ -126,30 +125,162 @@ export default function HomePage() {
   }, [healthCycle]);
 
   return (
-    <div className="flex min-h-screen flex-col md:flex-row">
-      <Sidebar
-        activeTab={activeTab}
-        onSelectTab={setActiveTab}
-        serverState={serverState}
-        onRetryHealth={handleRetryHealth}
-      />
+    <div id="top" className="min-h-screen bg-ds-canvas text-ds-ink">
+      <Navbar serverState={serverState} onRetryHealth={handleRetryHealth} />
 
-      <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-8 sm:py-8 lg:px-10">
-        <div className="mx-auto max-w-6xl">
-          {activeTab === "dashboard" && (
-            <DashboardView
-              history={history}
-              onStartDetect={() => setActiveTab("detect")}
-              onClearHistory={handleClearHistory}
-            />
-          )}
-          {activeTab === "detect" && (
-            <DetectView serverState={serverState} onAddHistory={handleAddHistory} />
-          )}
-          {activeTab === "analytics" && <AnalyticsView history={history} />}
-          {activeTab === "about" && <AboutView />}
+      <main className="mx-auto max-w-7xl px-4 sm:px-8">
+        {/* Editorial Research Hero + Visual Showcase Strip */}
+        <section className="pb-12 pt-12 sm:pb-16 sm:pt-16">
+          <div className="grid items-end gap-10 lg:grid-cols-[1.25fr_0.95fr]">
+            <div>
+              <p className="font-mono-label text-xs uppercase text-ds-deep-green">
+                Object Detection Research · TACO 6-Class · YOLOv8n
+              </p>
+              <h1 className="mt-4 font-display text-4xl font-normal leading-[1.02] tracking-[-0.03em] text-ds-cohere-black sm:text-6xl lg:text-[68px]">
+                Detect and audit real-world waste in a single pass.
+              </h1>
+              <p className="mt-6 max-w-2xl text-base leading-relaxed text-ds-body-muted sm:text-lg">
+                SmartWaste AI pairs a fine-tuned YOLOv8n object detector with an interactive
+                browser canvas — hover individual trash items, toggle waste classes live,
+                and export structured cleanup reports.
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center gap-6">
+                <a
+                  href="#playground"
+                  className="inline-flex items-center gap-2 rounded-ds-pill bg-ds-primary px-6 py-3 text-sm font-medium text-ds-on-primary transition-opacity hover:opacity-90"
+                >
+                  Try Live Playground
+                  <ArrowDown className="h-4 w-4" />
+                </a>
+                <a
+                  href="#architecture"
+                  className="inline-flex items-center gap-1.5 border-b border-ds-ink pb-0.5 text-sm font-medium text-ds-ink transition-opacity hover:opacity-70"
+                >
+                  Explore Architecture
+                </a>
+                <a
+                  href={`${getApiBaseUrl()}/docs`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-sm text-ds-action-blue underline-offset-4 hover:underline"
+                >
+                  OpenAPI Docs
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+              </div>
+            </div>
+
+            {/* SAM3 / Cohere Hero Media Composition */}
+            <a
+              href="#playground"
+              className="group grid grid-cols-2 gap-3"
+              aria-label="Jump to interactive waste detection playground"
+            >
+              {SAMPLE_SCENES.slice(0, 2).map((scene, idx) => (
+                <div
+                  key={scene.id}
+                  className="relative overflow-hidden rounded-ds-lg border border-ds-hairline bg-ds-soft-stone"
+                >
+                  <div className="aspect-[4/3] overflow-hidden">
+                    <img
+                      src={scene.path}
+                      alt={scene.title}
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="flex items-center justify-between bg-ds-primary px-3.5 py-2.5 text-xs text-white">
+                    <span className="truncate font-medium">{scene.title}</span>
+                    <span className="font-mono text-[10px] text-ds-pale-green">
+                      {idx === 0 ? "LIVE DEMO" : "TEST SCENE"}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </a>
+          </div>
+
+          {/* Quiet Research Metadata Strip */}
+          <div className="mt-12 grid grid-cols-2 gap-6 border-t border-ds-hairline pt-6 text-xs sm:grid-cols-4">
+            <div>
+              <div className="font-mono-label uppercase text-ds-muted">Detector</div>
+              <div className="mt-1 text-sm text-ds-cohere-black">YOLOv8n · 640px</div>
+            </div>
+            <div>
+              <div className="font-mono-label uppercase text-ds-muted">Dataset</div>
+              <div className="mt-1 text-sm text-ds-cohere-black">TACO (60 → 6 classes)</div>
+            </div>
+            <div>
+              <div className="font-mono-label uppercase text-ds-muted">Inference API</div>
+              <div className="mt-1 text-sm text-ds-cohere-black">
+                Hugging Face Spaces · ~35 ms
+              </div>
+            </div>
+            <div>
+              <div className="font-mono-label uppercase text-ds-muted">Exports</div>
+              <div className="mt-1 text-sm text-ds-cohere-black">
+                Annotated PNG · CSV · JSON
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Centerpiece Live Playground */}
+        <InteractivePlayground
+          serverState={serverState}
+          onAddHistory={handleAddHistory}
+        />
+
+        {/* Research Portfolio Sections */}
+        <div className="py-24">
+          <ResearchSections history={history} onClearHistory={handleClearHistory} />
         </div>
       </main>
+
+      {/* Dark Editorial Footer */}
+      <footer className="bg-ds-primary text-ds-on-dark">
+        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 px-4 py-14 sm:flex-row sm:items-end sm:px-8">
+          <div>
+            <p className="font-mono-label text-xs uppercase text-ds-coral">
+              SmartWaste AI · Computer Vision 2026
+            </p>
+            <h2 className="mt-2 font-display text-2xl font-normal text-white sm:text-3xl">
+              Built for accessible waste auditing.
+            </h2>
+            <p className="mt-2 text-xs text-ds-muted">
+              Balbino Pedro Baptista · Maliki Kadafa Tsaqif · Almer Akbar Alqifari — Telkom
+              University
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-6 text-xs text-ds-muted">
+            <a
+              href="https://github.com/balbinopb/SmartWaste"
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-white"
+            >
+              GitHub Repo ↗
+            </a>
+            <a
+              href={`${getApiBaseUrl()}/health`}
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-white"
+            >
+              API Health ↗
+            </a>
+            <a
+              href={`${getApiBaseUrl()}/docs`}
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-white"
+            >
+              Swagger Docs ↗
+            </a>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

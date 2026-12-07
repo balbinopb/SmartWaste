@@ -45,4 +45,9 @@ MAX_FILE_BYTES: int = MAX_FILE_MB * 1024 * 1024
 INPUT_SIZE: int = int(os.getenv("INPUT_SIZE", "640"))
 MAX_CONCURRENT_INFERENCES: int = max(1, int(os.getenv("MAX_CONCURRENT_INFERENCES", "2")))
 RATE_LIMIT_PER_MIN: int = max(1, int(os.getenv("RATE_LIMIT_PER_MIN", "30")))
+ALLOW_PRETRAINED_FALLBACK: bool = os.getenv("ALLOW_PRETRAINED_FALLBACK", "true").lower() in {
+    "1",
+    "true",
+    "yes",
+}
 MODEL_DISPLAY_NAME: str = os.getenv("MODEL_NAME", "yolov8n-smartwaste")

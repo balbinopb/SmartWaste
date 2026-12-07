@@ -9,9 +9,32 @@ from typing import Any
 import numpy as np
 from PIL import Image
 
-from .config import CLASS_NAMES, INPUT_SIZE, MODEL_DISPLAY_NAME, get_model_path
+from .config import (
+    ALLOW_PRETRAINED_FALLBACK,
+    CLASS_NAMES,
+    INPUT_SIZE,
+    MODEL_DISPLAY_NAME,
+    get_model_path,
+)
 
 logger = logging.getLogger("smartwaste.detector")
+
+# Waste/container-relevant COCO classes used only while running pretrained yolov8n.pt preview
+PREVIEW_WASTE_COCO_CLASSES: set[str] = {
+    "bottle",
+    "cup",
+    "wine glass",
+    "bowl",
+    "fork",
+    "knife",
+    "spoon",
+    "book",
+    "handbag",
+    "backpack",
+    "banana",
+    "apple",
+    "orange",
+}
 
 
 def _letterbox(image: Image.Image, target_size: int) -> tuple[np.ndarray, float, int, int]:
@@ -77,6 +100,7 @@ class SmartWasteDetector:
         self.yolo_model: Any = None
         self.class_names: list[str] = list(CLASS_NAMES)
         self.status_message: str | None = None
+        self.is_pretrained_fallback: bool = False
 
     @property
     def is_loaded(self) -> bool:
@@ -84,17 +108,40 @@ class SmartWasteDetector:
 
     @property
     def model_name(self) -> str:
-        return MODEL_DISPLAY_NAME
+        return "yolov8n-coco-preview" if self.is_pretrained_fallback else MODEL_DISPLAY_NAME
 
     def load(self) -> None:
-        """Load the configured model checkpoint if present on disk."""
+        """Load the configured model checkpoint, or fall back to pretrained yolov8n.pt for live preview."""
         path = get_model_path()
         self.model_path = path
         self.session = None
         self.yolo_model = None
         self.runtime = None
+        self.is_pretrained_fallback = False
 
         if path is None:
+            if ALLOW_PRETRAINED_FALLBACK:
+                try:
+                    from ultralytics import YOLO
+
+                    self.yolo_model = YOLO("yolov8n.pt")
+                    if isinstance(self.yolo_model.names, dict) and self.yolo_model.names:
+                        self.class_names = [
+                            str(self.yolo_model.names[idx])
+                            for idx in sorted(self.yolo_model.names.keys())
+                        ]
+                    self.runtime = "ultralytics-preview"
+                    self.is_pretrained_fallback = True
+                    self.status_message = (
+                        "Running pretrained YOLOv8n (COCO preview) because custom TACO "
+                        "`best.onnx`/`best.pt` is not uploaded yet. Upload your trained "
+                        "checkpoint to `models/` to switch automatically to the 6-class waste model."
+                    )
+                    logger.info(self.status_message)
+                    return
+                except Exception as exc:
+                    logger.exception("Pretrained fallback load failed: %s", exc)
+
             self.status_message = (
                 "Model checkpoint not found. Place trained `best.onnx` or `best.pt` "
                 "inside `backend/models/` and restart the server to enable detection."
@@ -255,6 +302,8 @@ class SmartWasteDetector:
                     if isinstance(names, dict)
                     else str(names[cls_id])
                 )
+                if self.is_pretrained_fallback and label not in PREVIEW_WASTE_COCO_CLASSES:
+                    continue
                 xyxy = [round(float(v), 1) for v in box.xyxy[0].tolist()]
                 raw_results.append(
                     {

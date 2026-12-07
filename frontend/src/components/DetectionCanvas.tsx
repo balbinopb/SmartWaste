@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { getClassMeta, type DetectionItem } from "@/lib/types";
 
 interface DetectionCanvasProps {
   imageUrl: string;
   detections: DetectionItem[];
   highlightedId: number | null;
+  onHoverId?: (id: number | null) => void;
   canvasRef?: React.RefObject<HTMLCanvasElement | null>;
 }
 
@@ -14,6 +15,7 @@ export function DetectionCanvas({
   imageUrl,
   detections,
   highlightedId,
+  onHoverId,
   canvasRef,
 }: DetectionCanvasProps) {
   const internalRef = useRef<HTMLCanvasElement | null>(null);
@@ -44,7 +46,6 @@ export function DetectionCanvas({
       const baseStroke = Math.round(2.5 * scaleFactor);
       const fontSize = Math.max(13, Math.round(14 * scaleFactor));
 
-      // Draw non-highlighted boxes first so highlighted box renders on top
       const ordered = [...detections].sort((a, b) => {
         if (a.id === highlightedId) return 1;
         if (b.id === highlightedId) return -1;
@@ -60,24 +61,43 @@ export function DetectionCanvas({
         const isDimmed = highlightedId !== null && !isHighlighted;
 
         ctx.save();
-        ctx.globalAlpha = isDimmed ? 0.35 : 1.0;
+        ctx.globalAlpha = isDimmed ? 0.28 : 1.0;
 
-        // Subtle fill on highlight
-        if (isHighlighted) {
-          ctx.fillStyle = `${meta.color}28`;
-          ctx.fillRect(x1, y1, boxW, boxH);
-        }
+        // Soft SAM-style translucent selection tint inside every detected object
+        ctx.fillStyle = isHighlighted ? `${meta.color}44` : `${meta.color}1f`;
+        ctx.fillRect(x1, y1, boxW, boxH);
 
-        // Bounding box
-        ctx.lineWidth = isHighlighted ? baseStroke * 1.8 : baseStroke;
+        // Crisp bounding border
+        ctx.lineWidth = isHighlighted ? baseStroke * 1.9 : baseStroke;
         ctx.strokeStyle = meta.color;
         ctx.strokeRect(x1, y1, boxW, boxH);
+
+        // Corner accent ticks for highlighted object
+        if (isHighlighted) {
+          const tick = Math.min(20 * scaleFactor, boxW * 0.25, boxH * 0.25);
+          ctx.lineWidth = baseStroke * 2.4;
+          ctx.strokeStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.moveTo(x1, y1 + tick);
+          ctx.lineTo(x1, y1);
+          ctx.lineTo(x1 + tick, y1);
+          ctx.moveTo(x2 - tick, y1);
+          ctx.lineTo(x2, y1);
+          ctx.lineTo(x2, y1 + tick);
+          ctx.moveTo(x1, y2 - tick);
+          ctx.lineTo(x1, y2);
+          ctx.lineTo(x1 + tick, y2);
+          ctx.moveTo(x2 - tick, y2);
+          ctx.lineTo(x2, y2);
+          ctx.lineTo(x2, y2 - tick);
+          ctx.stroke();
+        }
 
         // Label badge
         const text = `${meta.label} ${(det.confidence * 100).toFixed(0)}%`;
         ctx.font = `600 ${fontSize}px system-ui, -apple-system, sans-serif`;
         const metrics = ctx.measureText(text);
-        const padX = Math.round(7 * scaleFactor);
+        const padX = Math.round(8 * scaleFactor);
         const padY = Math.round(4 * scaleFactor);
         const labelH = fontSize + padY * 2;
         const labelW = metrics.width + padX * 2;
@@ -102,11 +122,65 @@ export function DetectionCanvas({
     };
   }, [imageUrl, detections, highlightedId, resolvedRef]);
 
+  const handleMouseMove = useCallback(
+    (e: React.MouseEvent<HTMLCanvasElement>) => {
+      if (!onHoverId || detections.length === 0) return;
+      const canvas = resolvedRef.current;
+      if (!canvas || canvas.width === 0 || canvas.height === 0) return;
+
+      const rect = canvas.getBoundingClientRect();
+      // Account for object-contain letterboxing inside the element box
+      const imgAspect = canvas.width / canvas.height;
+      const boxAspect = rect.width / rect.height;
+      let renderW = rect.width;
+      let renderH = rect.height;
+      let offsetX = 0;
+      let offsetY = 0;
+      if (boxAspect > imgAspect) {
+        renderW = rect.height * imgAspect;
+        offsetX = (rect.width - renderW) / 2;
+      } else {
+        renderH = rect.width / imgAspect;
+        offsetY = (rect.height - renderH) / 2;
+      }
+
+      const relX = e.clientX - rect.left - offsetX;
+      const relY = e.clientY - rect.top - offsetY;
+      if (relX < 0 || relY < 0 || relX > renderW || relY > renderH) {
+        onHoverId(null);
+        return;
+      }
+
+      const imgX = (relX / renderW) * canvas.width;
+      const imgY = (relY / renderH) * canvas.height;
+
+      // Pick smallest matching box containing cursor
+      let bestId: number | null = null;
+      let bestArea = Infinity;
+      for (const det of detections) {
+        const [x1, y1, x2, y2] = det.bbox;
+        if (imgX >= x1 && imgX <= x2 && imgY >= y1 && imgY <= y2) {
+          const area = (x2 - x1) * (y2 - y1);
+          if (area < bestArea) {
+            bestArea = area;
+            bestId = det.id;
+          }
+        }
+      }
+      onHoverId(bestId);
+    },
+    [detections, onHoverId, resolvedRef]
+  );
+
   return (
     <canvas
       ref={resolvedRef}
-      className="h-auto w-full rounded-xl border border-[#e5ece7] bg-[#f4f8f5]"
-      aria-label="Annotated waste detection preview"
+      onMouseMove={handleMouseMove}
+      onMouseLeave={() => onHoverId?.(null)}
+      className={`h-auto max-h-[520px] w-full rounded-ds-sm bg-black/40 object-contain ${
+        detections.length > 0 ? "cursor-crosshair" : ""
+      }`}
+      aria-label="Interactive annotated waste detection canvas"
     />
   );
 }

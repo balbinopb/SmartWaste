@@ -39,7 +39,7 @@ export function CameraCapture({ disabled, onCaptureFrame }: CameraCaptureProps) 
     setCameraError(null);
     if (!navigator.mediaDevices?.getUserMedia) {
       setCameraError(
-        "Camera API is unavailable in this browser context. Use HTTPS (e.g., Vercel) or localhost."
+        "Camera API is unavailable here. Open over HTTPS (Vercel) or localhost."
       );
       return;
     }
@@ -55,9 +55,9 @@ export function CameraCapture({ disabled, onCaptureFrame }: CameraCaptureProps) 
       }
       setIsActive(true);
     } catch (err) {
-      const msg =
-        err instanceof Error ? err.message : "Camera permission denied or no camera detected.";
-      setCameraError(msg);
+      setCameraError(
+        err instanceof Error ? err.message : "Camera permission denied or unavailable."
+      );
     }
   };
 
@@ -114,8 +114,8 @@ export function CameraCapture({ disabled, onCaptureFrame }: CameraCaptureProps) 
   };
 
   return (
-    <div className="space-y-3">
-      <div className="relative overflow-hidden rounded-xl border border-[#dcebe0] bg-[#0f1f18] aspect-video flex items-center justify-center">
+    <div className="space-y-4">
+      <div className="relative flex aspect-video items-center justify-center overflow-hidden rounded-ds-sm border border-white/15 bg-black/60">
         <video
           ref={videoRef}
           playsInline
@@ -123,37 +123,38 @@ export function CameraCapture({ disabled, onCaptureFrame }: CameraCaptureProps) 
           className={`h-full w-full object-cover ${isActive ? "block" : "hidden"}`}
         />
         {!isActive && (
-          <div className="flex flex-col items-center gap-2 p-6 text-center text-[#c9dfd2]">
-            <Camera className="h-8 w-8 text-[#58ad83]" />
-            <p className="text-sm font-medium">Camera preview inactive</p>
-            <p className="max-w-xs text-xs text-[#8da799]">
-              Start your camera to capture waste photos or run near real-time auto-scan.
+          <div className="flex flex-col items-center gap-2 p-6 text-center">
+            <Camera className="h-7 w-7 text-ds-pale-green" />
+            <p className="text-sm font-medium text-white">Live camera stream inactive</p>
+            <p className="max-w-sm text-xs text-ds-muted">
+              Enable your laptop or phone camera to run snapshot or sequential live
+              detection against the Hugging Face Space backend.
             </p>
           </div>
         )}
         {isAutoScanning && (
-          <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-emerald-600/90 px-2.5 py-1 text-xs font-semibold text-white">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-white" />
-            Auto-scanning…
+          <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-ds-pill bg-ds-deep-green px-3 py-1 font-mono-label text-[11px] uppercase text-ds-pale-green">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-ds-pale-green" />
+            Auto-Scan Active
           </span>
         )}
       </div>
 
       {cameraError && (
-        <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+        <p className="rounded-ds-sm border border-ds-coral/40 bg-ds-coral/10 px-3 py-2 text-xs text-ds-coral-soft">
           {cameraError}
         </p>
       )}
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2.5">
         {!isActive ? (
           <button
             type="button"
             onClick={startCamera}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#13845d] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0d6949] transition-colors"
+            className="inline-flex items-center gap-2 rounded-ds-pill bg-ds-canvas px-5 py-2.5 text-sm font-medium text-ds-primary transition-opacity hover:opacity-90"
           >
             <Camera className="h-4 w-4" />
-            Start Camera
+            Enable Camera
           </button>
         ) : (
           <>
@@ -161,7 +162,7 @@ export function CameraCapture({ disabled, onCaptureFrame }: CameraCaptureProps) 
               type="button"
               disabled={disabled || isCapturing || isAutoScanning}
               onClick={captureSingle}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#13845d] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0d6949] disabled:opacity-50 transition-colors"
+              className="inline-flex items-center gap-2 rounded-ds-pill bg-ds-canvas px-5 py-2.5 text-sm font-medium text-ds-primary transition-opacity hover:opacity-90 disabled:opacity-40"
             >
               <Camera className="h-4 w-4" />
               {isCapturing ? "Analyzing…" : "Capture & Detect"}
@@ -171,10 +172,10 @@ export function CameraCapture({ disabled, onCaptureFrame }: CameraCaptureProps) 
               type="button"
               disabled={disabled}
               onClick={toggleAutoScan}
-              className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-semibold transition-colors disabled:opacity-50 ${
+              className={`inline-flex items-center gap-2 rounded-ds-pill border px-4 py-2.5 text-sm font-medium transition-colors disabled:opacity-40 ${
                 isAutoScanning
-                  ? "border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100"
-                  : "border-[#cfe3d5] bg-[#f4f8f5] text-[#18352a] hover:bg-[#e5f4eb]"
+                  ? "border-ds-coral bg-ds-coral/20 text-ds-coral-soft"
+                  : "border-white/25 text-white hover:bg-white/10"
               }`}
             >
               {isAutoScanning ? (
@@ -191,7 +192,7 @@ export function CameraCapture({ disabled, onCaptureFrame }: CameraCaptureProps) 
             <button
               type="button"
               onClick={stopCamera}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#e5ece7] bg-white px-3.5 py-2 text-sm font-medium text-[#64736b] hover:bg-slate-50 transition-colors"
+              className="inline-flex items-center gap-2 rounded-ds-pill border border-white/15 px-4 py-2.5 text-sm text-ds-muted hover:text-white"
             >
               <CameraOff className="h-4 w-4" />
               Stop

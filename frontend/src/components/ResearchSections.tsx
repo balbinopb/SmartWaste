@@ -1,0 +1,495 @@
+"use client";
+
+import { ArrowUpRight, Trash2 } from "lucide-react";
+import { getApiBaseUrl } from "@/lib/api";
+import {
+  getClassMeta,
+  summarizeDetections,
+  WASTE_CLASSES,
+  type HistoryEntry,
+} from "@/lib/types";
+
+interface ResearchSectionsProps {
+  history: HistoryEntry[];
+  onClearHistory: () => void;
+}
+
+const TAXONOMY_DETAILS: Record<string, { mapped: string; recycling: string }> = {
+  plastic_bottle: {
+    mapped: "Clear plastic bottle, other plastic bottle, bottle cap",
+    recycling: "PET / HDPE high-value rigid recyclable",
+  },
+  plastic_bag_wrapper: {
+    mapped: "Plastic film, crisp packet, single-use carrier & garbage bags",
+    recycling: "Flexible film — requires dry separate collection",
+  },
+  can: {
+    mapped: "Drink can, food tin can, aerosol, metal pop tab",
+    recycling: "Aluminum / steel — infinitely recyclable metal",
+  },
+  paper_carton: {
+    mapped: "Normal paper, paper bag, drink carton, corrugated & meal cartons",
+    recycling: "Cellulose fiber — sort dry away from food grease",
+  },
+  glass: {
+    mapped: "Glass bottle, broken glass shards, glass jar",
+    recycling: "High safety priority for campus cleaning teams",
+  },
+  plastic_cup_container: {
+    mapped: "Disposable cup, plastic lid, takeaway container, spread tub",
+    recycling: "PP / PS food-grade single-use packaging",
+  },
+};
+
+const PIPELINE_STEPS = [
+  {
+    step: "01",
+    title: "Input & EXIF Guard",
+    body: "Client validates MIME type and downscales uploads to ≤1280px. FastAPI verifies image magic bytes via Pillow, auto-rotates mobile EXIF orientation, and enforces a 10 MB limit.",
+  },
+  {
+    step: "02",
+    title: "One-Stage YOLOv8n",
+    body: "Anchor-free 640×640 letterboxed forward pass on Hugging Face Spaces (ONNX Runtime CPU or Ultralytics), prioritizing near real-time latency over heavier two-stage RPN pipelines.",
+  },
+  {
+    step: "03",
+    title: "Per-Class NMS (IoU 0.45)",
+    body: "Candidate boxes above a low 0.05 floor are deduplicated per class and returned as compact JSON coordinates alongside server inference latency in milliseconds.",
+  },
+  {
+    step: "04",
+    title: "Client <canvas> & Audit Export",
+    body: "Browser renders bounding boxes natively on HTML5 <canvas>, enabling 0 ms confidence-slider scrubbing, class isolation, and one-click PNG, CSV, and JSON inspection reports.",
+  },
+];
+
+export function ResearchSections({
+  history,
+  onClearHistory,
+}: ResearchSectionsProps) {
+  const allDetections = history.flatMap((h) => h.detections);
+  const { counts, averageConfidence, activeCategories } =
+    summarizeDetections(allDetections);
+  const total = allDetections.length;
+  const chartClasses = Object.entries(counts)
+    .filter(([, count]) => count > 0)
+    .sort((a, b) => b[1] - a[1]);
+  const maxCount = Math.max(1, ...chartClasses.map(([, c]) => c));
+  const avgLatency =
+    history.length > 0
+      ? history.reduce((sum, h) => sum + h.inferenceMs, 0) / history.length
+      : 0;
+
+  const nonZeroClasses = chartClasses.map(([cls, count]) => ({
+    cls,
+    count,
+    meta: getClassMeta(cls),
+  }));
+
+  const radius = 64;
+  const circumference = 2 * Math.PI * radius;
+  const segments = nonZeroClasses.reduce<
+    { cls: string; count: number; color: string; label: string; dash: number; offset: number }[]
+  >((acc, item) => {
+    const used = acc.reduce((sum, s) => sum + s.dash, 0);
+    const dash = total > 0 ? (item.count / total) * circumference : 0;
+    acc.push({
+      cls: item.cls,
+      count: item.count,
+      color: item.meta.color,
+      label: item.meta.label,
+      dash,
+      offset: -used,
+    });
+    return acc;
+  }, []);
+
+  return (
+    <div className="space-y-24">
+      {/* 1. Session Analytics & Telemetry */}
+      <section id="analytics" className="scroll-mt-28">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-ds-hairline pb-6">
+          <div>
+            <p className="font-mono-label text-xs uppercase text-ds-slate">
+              01 / Live Session Telemetry
+            </p>
+            <h2 className="mt-2 font-display text-3xl font-normal text-ds-cohere-black sm:text-5xl">
+              Inspection analytics
+            </h2>
+          </div>
+          {history.length > 0 && (
+            <button
+              type="button"
+              onClick={onClearHistory}
+              className="inline-flex items-center gap-1.5 rounded-ds-pill border border-ds-hairline px-4 py-2 text-xs font-medium text-ds-body-muted transition-colors hover:border-ds-primary hover:text-ds-cohere-black"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Reset session log
+            </button>
+          )}
+        </div>
+
+        {/* Unframed Rule-Separated Stat Strip */}
+        <div className="grid grid-cols-2 border-b border-ds-hairline sm:grid-cols-4">
+          {[
+            { label: "Total objects", value: String(total), sub: "Filtered detections" },
+            {
+              label: "Categories active",
+              value: `${activeCategories} / 6`,
+              sub: "TACO waste taxonomy",
+            },
+            {
+              label: "Images analyzed",
+              value: String(history.length),
+              sub: "Saved in browser",
+            },
+            {
+              label: "Avg confidence / speed",
+              value:
+                total > 0
+                  ? `${Math.round(averageConfidence * 100)}%`
+                  : history.length > 0
+                    ? `${avgLatency.toFixed(0)} ms`
+                    : "—",
+              sub: history.length > 0 ? `${avgLatency.toFixed(0)} ms mean latency` : "Run a scan above",
+            },
+          ].map((stat, idx) => (
+            <div
+              key={stat.label}
+              className={`py-6 ${idx > 0 ? "sm:border-l sm:border-ds-hairline sm:pl-6" : ""} pr-4`}
+            >
+              <div className="font-mono-label text-[11px] uppercase text-ds-slate">
+                {stat.label}
+              </div>
+              <div className="mt-2 font-display text-3xl font-normal text-ds-cohere-black sm:text-4xl">
+                {stat.value}
+              </div>
+              <div className="mt-1 text-xs text-ds-body-muted">{stat.sub}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* Charts + Recent Scans */}
+        <div className="mt-8 grid gap-10 lg:grid-cols-3">
+          {/* Bar Breakdown */}
+          <div>
+            <h3 className="text-base font-medium text-ds-cohere-black">
+              Distribution by class
+            </h3>
+            {total === 0 ? (
+              <p className="mt-3 text-sm text-ds-body-muted">
+                No detections recorded yet. Run an image in the playground above to populate
+                live session charts.
+              </p>
+            ) : (
+              <div className="mt-4 space-y-3">
+                {nonZeroClasses.map(({ cls, count, meta }) => {
+                  const pct = (count / maxCount) * 100;
+                  return (
+                    <div key={cls}>
+                      <div className="flex justify-between text-xs">
+                        <span className="text-ds-ink">{meta.label}</span>
+                        <span className="font-mono text-ds-slate">{count}</span>
+                      </div>
+                      <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-ds-soft-stone">
+                        <div
+                          className="h-full rounded-full transition-all duration-300"
+                          style={{ width: `${pct}%`, backgroundColor: meta.color }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Donut Breakdown */}
+          <div>
+            <h3 className="text-base font-medium text-ds-cohere-black">
+              Material share
+            </h3>
+            {total === 0 ? (
+              <p className="mt-3 text-sm text-ds-body-muted">
+                Proportional breakdown across the 6 TACO categories appears here after your
+                first detection.
+              </p>
+            ) : (
+              <div className="mt-4 flex items-center gap-6">
+                <div className="relative flex h-40 w-40 shrink-0 items-center justify-center">
+                  <svg viewBox="0 0 160 160" className="h-full w-full -rotate-90">
+                    <circle
+                      cx="80"
+                      cy="80"
+                      r={radius}
+                      fill="none"
+                      stroke="#eeece7"
+                      strokeWidth="18"
+                    />
+                    {segments.map((seg) => (
+                      <circle
+                        key={seg.cls}
+                        cx="80"
+                        cy="80"
+                        r={radius}
+                        fill="none"
+                        stroke={seg.color}
+                        strokeWidth="18"
+                        strokeDasharray={`${seg.dash} ${circumference - seg.dash}`}
+                        strokeDashoffset={seg.offset}
+                      />
+                    ))}
+                  </svg>
+                  <div className="absolute text-center">
+                    <div className="font-display text-2xl text-ds-cohere-black">{total}</div>
+                    <div className="font-mono-label text-[10px] uppercase text-ds-slate">
+                      items
+                    </div>
+                  </div>
+                </div>
+                <ul className="space-y-1.5 text-xs">
+                  {segments.map((seg) => (
+                    <li key={seg.cls} className="flex items-center gap-2">
+                      <span
+                        className="h-2 w-2 rounded-full"
+                        style={{ backgroundColor: seg.color }}
+                      />
+                      <span className="text-ds-ink">{seg.label}</span>
+                      <span className="font-mono text-ds-slate">
+                        {Math.round((seg.count / total) * 100)}%
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+
+          {/* Recent Inspection Log */}
+          <div>
+            <h3 className="text-base font-medium text-ds-cohere-black">
+              Recent audit log
+            </h3>
+            {history.length === 0 ? (
+              <p className="mt-3 text-sm text-ds-body-muted">
+                Scanned filenames, detection counts, and inference timings are logged locally
+                for quick reporting.
+              </p>
+            ) : (
+              <div className="mt-4 divide-y divide-ds-hairline border-t border-b border-ds-hairline text-xs">
+                {history.slice(0, 5).map((item) => (
+                  <div
+                    key={item.id}
+                    className="flex items-center justify-between gap-3 py-2.5"
+                  >
+                    <span className="truncate font-medium text-ds-ink">
+                      {item.filename}
+                    </span>
+                    <span className="shrink-0 font-mono text-ds-slate">
+                      {item.detections.length} obj · {item.inferenceMs.toFixed(0)}ms
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Waste Taxonomy (Soft Stone Mineral Cards) */}
+      <section id="taxonomy" className="scroll-mt-28">
+        <div className="max-w-2xl">
+          <p className="font-mono-label text-xs uppercase text-ds-slate">
+            02 / Dataset Taxonomy
+          </p>
+          <h2 className="mt-2 font-display text-3xl font-normal text-ds-cohere-black sm:text-5xl">
+            60 TACO categories, distilled into 6 actionable classes.
+          </h2>
+          <p className="mt-4 text-base leading-relaxed text-ds-body-muted">
+            Raw litter datasets suffer from severe long-tail sparsity. We consolidate the
+            public TACO (Trash Annotations in Context) annotations into six practical waste
+            streams aligned with real campus sorting workflows.
+          </p>
+        </div>
+
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {WASTE_CLASSES.map((cls, index) => {
+            const meta = getClassMeta(cls);
+            const info = TAXONOMY_DETAILS[cls];
+            return (
+              <article
+                key={cls}
+                className="flex flex-col justify-between rounded-ds-sm bg-ds-soft-stone p-7"
+              >
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-xs text-ds-slate">
+                      CLASS 0{index}
+                    </span>
+                    <span
+                      className="h-3 w-3 rounded-full"
+                      style={{ backgroundColor: meta.color }}
+                    />
+                  </div>
+                  <h3 className="mt-4 font-display text-2xl font-normal text-ds-cohere-black">
+                    {meta.label}
+                  </h3>
+                  <p className="mt-1 font-mono text-xs text-ds-body-muted">{cls}</p>
+                  <p className="mt-4 text-sm leading-relaxed text-ds-ink">
+                    {info?.mapped}
+                  </p>
+                </div>
+                <div className="mt-6 border-t border-ds-hairline pt-3 text-xs text-ds-body-muted">
+                  {info?.recycling}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 3. Method & System Architecture (Signature Deep Green Band) */}
+      <section
+        id="architecture"
+        className="scroll-mt-28 rounded-ds-lg bg-ds-deep-green px-6 py-14 text-ds-on-dark sm:px-12 sm:py-20"
+      >
+        <div className="max-w-3xl">
+          <p className="font-mono-label text-xs uppercase text-ds-pale-green">
+            03 / Method &amp; System Architecture
+          </p>
+          <h2 className="mt-3 font-display text-3xl font-normal leading-tight text-white sm:text-5xl">
+            One-stage detection engineered for zero-cost cloud deployment.
+          </h2>
+          <p className="mt-4 text-base leading-relaxed text-white/75">
+            Rather than deploying a heavy two-stage Faster R-CNN server, SmartWaste pairs a
+            decoupled Next.js client on Vercel with a lightweight YOLOv8n FastAPI inference
+            service on Hugging Face Spaces — keeping per-request latency low while offloading
+            rendering and threshold exploration to the browser.
+          </p>
+        </div>
+
+        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {PIPELINE_STEPS.map((item) => (
+            <div
+              key={item.step}
+              className="rounded-ds-sm border border-white/15 bg-white/[0.04] p-6"
+            >
+              <span className="font-mono text-xs text-ds-pale-green">
+                STAGE {item.step}
+              </span>
+              <h3 className="mt-3 font-display text-xl font-normal text-white">
+                {item.title}
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-white/75">{item.body}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-10 grid gap-4 border-t border-white/15 pt-8 text-xs text-white/75 sm:grid-cols-3">
+          <div>
+            <span className="font-mono-label uppercase text-ds-pale-green">
+              Abuse &amp; Input Guards
+            </span>
+            <p className="mt-1.5">
+              10 MB payload ceiling, Pillow magic-byte validation, concurrency Semaphore(2),
+              and sliding-window 30 req/min per-IP rate limiting.
+            </p>
+          </div>
+          <div>
+            <span className="font-mono-label uppercase text-ds-pale-green">
+              Privacy by Design
+            </span>
+            <p className="mt-1.5">
+              Uploaded photos are decoded in RAM via BytesIO and discarded immediately after
+              inference; scan history stays strictly in your browser.
+            </p>
+          </div>
+          <div>
+            <span className="font-mono-label uppercase text-ds-pale-green">
+              Checkpoint Portability
+            </span>
+            <p className="mt-1.5">
+              Backend auto-detects <code className="font-mono text-white">best.onnx</code>{" "}
+              (ONNX Runtime CPU) with seamless fallback to Ultralytics{" "}
+              <code className="font-mono text-white">best.pt</code>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Research Specifications & Team (Cohere Research-Table Pattern) */}
+      <section id="specs" className="scroll-mt-28">
+        <div className="max-w-2xl">
+          <p className="font-mono-label text-xs uppercase text-ds-slate">
+            04 / Technical Specifications &amp; Attribution
+          </p>
+          <h2 className="mt-2 font-display text-3xl font-normal text-ds-cohere-black sm:text-5xl">
+            Model card &amp; research team
+          </h2>
+        </div>
+
+        <div className="mt-10 divide-y divide-ds-hairline border-t border-b border-ds-hairline">
+          {[
+            {
+              key: "Base Architecture",
+              val: "YOLOv8n (anchor-free one-stage detector, 640×640 input, ~3.0M parameters)",
+              tag: "DETECTOR",
+            },
+            {
+              key: "Training Dataset",
+              val: "TACO — Trash Annotations in Context (Proença & Simões, 2020), remapped to 6 waste categories",
+              tag: "DATASET",
+            },
+            {
+              key: "Evaluation Metrics",
+              val: "Precision, Recall, mAP@50, mAP@50–95, confusion matrix, CPU latency (ms), and qualitative failure-case audit",
+              tag: "BENCHMARK",
+            },
+            {
+              key: "Inference Backend",
+              val: getApiBaseUrl(),
+              tag: "HF SPACES",
+              href: `${getApiBaseUrl()}/docs`,
+            },
+            {
+              key: "Research Team",
+              val: "Balbino Pedro Baptista · Maliki Kadafa Tsaqif · Almer Akbar Alqifari — Telkom University",
+              tag: "AUTHORS",
+            },
+            {
+              key: "Open-Source Licenses",
+              val: "Ultralytics YOLOv8, TACO Dataset (MIT), Next.js, FastAPI, ONNX Runtime, Gradio",
+              tag: "ATTRIBUTION",
+            },
+          ].map((row) => (
+            <div
+              key={row.key}
+              className="grid items-center gap-3 py-5 sm:grid-cols-[200px_1fr_auto]"
+            >
+              <div className="font-medium text-ds-cohere-black">{row.key}</div>
+              <div className="text-sm text-ds-body-muted">
+                {row.href ? (
+                  <a
+                    href={row.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-ds-action-blue underline underline-offset-4 hover:opacity-80"
+                  >
+                    <span className="font-mono text-xs">{row.val}</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </a>
+                ) : (
+                  row.val
+                )}
+              </div>
+              <span className="w-fit rounded-ds-xl border border-ds-hairline px-2.5 py-0.5 font-mono-label text-[10px] uppercase text-ds-slate">
+                {row.tag}
+              </span>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}

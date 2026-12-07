@@ -1,29 +1,29 @@
 import type { Metadata } from "next";
-import { DM_Sans, JetBrains_Mono, Manrope } from "next/font/google";
+import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
-const dmSans = DM_Sans({
-  variable: "--font-dm-sans",
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 });
 
-const manrope = Manrope({
-  variable: "--font-manrope",
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-mono",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
   weight: ["400", "500", "600"],
 });
 
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
+  subsets: ["latin"],
+  weight: ["400", "500"],
+});
+
 export const metadata: Metadata = {
-  title: "SmartWaste AI | Waste Intelligence",
+  title: "SmartWaste AI — Research Showcase & Interactive Waste Detector",
   description:
-    "Intelligent waste detection and classification powered by YOLOv8n trained on the TACO dataset.",
+    "Interactive computer vision portfolio and live YOLOv8n waste detection playground trained on the TACO 6-class dataset.",
 };
 
 export default function RootLayout({
@@ -34,9 +34,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${dmSans.variable} ${manrope.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-[#f6f8f6] text-[#18352a] font-sans">
+      <body className="min-h-full bg-ds-canvas text-ds-ink selection:bg-ds-pale-green selection:text-ds-deep-green">
         {children}
       </body>
     </html>
