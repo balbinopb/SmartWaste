@@ -6,6 +6,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   Camera,
+  ChevronDown,
+  ChevronUp,
   Columns2,
   Download,
   FileJson,
@@ -65,6 +67,7 @@ export function InteractivePlayground({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [result, setResult] = useState<DetectResponse | null>(null);
   const [highlightedId, setHighlightedId] = useState<number | null>(null);
+  const [showAllInstances, setShowAllInstances] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -128,6 +131,7 @@ export function InteractivePlayground({
       setErrorMsg(null);
       setIsRunning(true);
       setHighlightedId(null);
+      setShowAllInstances(false);
 
       try {
         const response = await detectWaste(blob, filename, { confMin: 0.05, iou: 0.45 });
@@ -277,7 +281,7 @@ export function InteractivePlayground({
               />
               Live Interactive Playground
             </span>
-            <div className="inline-flex rounded-ds-pill border border-white/15 bg-white/5 p-0.5">
+            <div className="flex flex-wrap items-center gap-1 rounded-ds-md border border-white/15 bg-white/5 p-1 sm:inline-flex sm:gap-0 sm:rounded-ds-pill sm:p-0.5">
               <button
                 type="button"
                 aria-pressed={inputMode === "upload"}
@@ -399,7 +403,7 @@ export function InteractivePlayground({
               </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:grid-cols-4">
               {SAMPLE_SCENES.map((scene) => {
                 const selected = activeSampleId === scene.id;
                 return (
@@ -408,7 +412,7 @@ export function InteractivePlayground({
                     type="button"
                     aria-pressed={selected}
                     onClick={() => void selectSampleScene(scene, true)}
-                    className={`group relative overflow-hidden rounded-ds-sm border text-left transition-[border-color,opacity] ${
+                    className={`group relative overflow-hidden rounded-ds-sm border text-start transition-[border-color,opacity] ${
                       selected
                         ? "border-ds-pale-green ring-1 ring-ds-pale-green"
                         : "border-white/15 opacity-85 hover:border-white/40 hover:opacity-100"
@@ -446,8 +450,8 @@ export function InteractivePlayground({
 
         {/* Interactive Class Filter Bar + Exports */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-black/15 px-5 py-3 sm:px-7">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 font-mono-label text-xs uppercase text-ds-muted">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="me-1 font-mono-label text-xs uppercase text-ds-muted">
               Classes:
             </span>
             {chipClasses.map((cls) => {
@@ -460,7 +464,7 @@ export function InteractivePlayground({
                   type="button"
                   aria-pressed={enabled}
                   onClick={() => toggleClassFilter(cls)}
-                  className={`inline-flex items-center gap-1.5 rounded-ds-xl border px-3 py-1 text-xs transition-colors ${
+                  className={`inline-flex items-center gap-1.5 rounded-ds-xl border px-3 py-1.5 text-xs transition-colors ${
                     enabled
                       ? "border-white/25 bg-white/10 text-white"
                       : "border-white/15 bg-transparent text-ds-muted line-through"
@@ -541,7 +545,7 @@ export function InteractivePlayground({
         </div>
 
         {/* Main Interactive Stage Grid */}
-        <div className="grid lg:grid-cols-[minmax(0,1.6fr)_minmax(0,0.9fr)]">
+        <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1.6fr)_minmax(0,0.9fr)]">
           {/* Left: Visual Canvas / Dropzone / Camera */}
           <div
             onDragOver={(e) => {
@@ -555,7 +559,7 @@ export function InteractivePlayground({
               const file = e.dataTransfer.files?.[0];
               if (file) void handleFile(file);
             }}
-            className={`relative border-b border-white/10 p-5 sm:p-7 lg:border-b-0 lg:border-r transition-colors ${
+            className={`relative border-b border-white/10 p-5 sm:p-7 lg:border-b-0 lg:border-e transition-colors ${
               isDragging ? "bg-ds-deep-green/35" : ""
             }`}
           >
@@ -616,7 +620,7 @@ export function InteractivePlayground({
                     <div className="absolute inset-0 z-10 flex items-center justify-center rounded-ds-sm bg-black/55 backdrop-blur-[2px]">
                       <div className="inline-flex items-center gap-2.5 rounded-ds-pill border border-white/20 bg-ds-primary px-4 py-2 text-xs font-medium text-white">
                         <Loader2
-                          className="h-4 w-4 animate-spin text-ds-pale-green"
+                          className="h-4 w-4 shrink-0 animate-spin text-ds-pale-green"
                           aria-hidden="true"
                         />
                         Running live YOLOv8n inference…
@@ -705,7 +709,7 @@ export function InteractivePlayground({
                     </button>
                   </div>
 
-                  <span className="font-mono text-xs text-ds-muted">
+                  <span className="min-w-0 break-all font-mono text-xs text-ds-muted">
                     Hover image or select a row · {prepared.filename}
                   </span>
                 </div>
@@ -722,7 +726,7 @@ export function InteractivePlayground({
                     Live Model Output
                   </span>
                   {result && (
-                    <span className="rounded-ds-pill bg-ds-deep-green px-2.5 py-0.5 font-mono text-xs tabular-nums text-ds-pale-green">
+                    <span className="rounded-ds-xs bg-ds-deep-green px-2 py-0.5 font-mono text-xs tabular-nums text-ds-pale-green">
                       {result.inference_ms.toFixed(1)} ms
                     </span>
                   )}
@@ -794,7 +798,7 @@ export function InteractivePlayground({
               </div>
 
               {/* 3 Telemetry Counters */}
-              <div className="grid grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,110px),1fr))] gap-2.5">
                 <div className="rounded-ds-sm border border-white/10 bg-white/[0.03] p-3">
                   <div className="font-mono-label text-xs uppercase text-ds-muted">
                     Objects
@@ -843,48 +847,84 @@ export function InteractivePlayground({
                     confidence slider lower or re-enable hidden classes.
                   </div>
                 ) : (
-                  <div className="max-h-[300px] divide-y divide-white/10 overflow-y-auto overscroll-contain rounded-ds-sm border border-white/10 bg-black/25">
-                    {visibleDetections.map((det, idx) => {
-                      const meta = getClassMeta(det.class_name);
-                      const isHovered = highlightedId === det.id;
-                      return (
-                        <button
-                          key={det.id}
-                          type="button"
-                          aria-pressed={isHovered}
-                          onMouseEnter={() => setHighlightedId(det.id)}
-                          onMouseLeave={() => setHighlightedId(null)}
-                          onFocus={() => setHighlightedId(det.id)}
-                          onBlur={() => setHighlightedId(null)}
-                          onClick={() =>
-                            setHighlightedId(highlightedId === det.id ? null : det.id)
-                          }
-                          className={`flex w-full cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5 text-left text-xs transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ds-pale-green ${
-                            isHovered ? "bg-white/15" : "hover:bg-white/[0.06]"
-                          }`}
-                        >
-                          <div className="flex min-w-0 items-center gap-2.5">
-                            <span className="font-mono text-xs tabular-nums text-ds-muted">
-                              {String(idx + 1).padStart(2, "0")}
-                            </span>
-                            <span
-                              className="h-2.5 w-2.5 shrink-0 rounded-full"
-                              style={{ backgroundColor: meta.color }}
+                  <div className="overflow-hidden rounded-ds-sm border border-white/10 bg-black/25">
+                    <div className="divide-y divide-white/10">
+                      {(showAllInstances
+                        ? visibleDetections
+                        : visibleDetections.slice(0, 6)
+                      ).map((det, idx) => {
+                        const meta = getClassMeta(det.class_name);
+                        const isHovered = highlightedId === det.id;
+                        return (
+                          <button
+                            key={det.id}
+                            type="button"
+                            aria-pressed={isHovered}
+                            onMouseEnter={() => setHighlightedId(det.id)}
+                            onMouseLeave={() => setHighlightedId(null)}
+                            onFocus={() => setHighlightedId(det.id)}
+                            onBlur={() => setHighlightedId(null)}
+                            onClick={() =>
+                              setHighlightedId(highlightedId === det.id ? null : det.id)
+                            }
+                            className={`flex w-full cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5 text-start text-xs transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ds-pale-green ${
+                              isHovered ? "bg-white/15" : "hover:bg-white/[0.06]"
+                            }`}
+                          >
+                            <div className="flex min-w-0 items-center gap-2.5">
+                              <span className="font-mono text-xs tabular-nums text-ds-muted">
+                                {String(idx + 1).padStart(2, "0")}
+                              </span>
+                              <span
+                                className="h-2.5 w-2.5 shrink-0 rounded-full"
+                                style={{ backgroundColor: meta.color }}
+                                aria-hidden="true"
+                              />
+                              <span className="font-medium text-white">{meta.label}</span>
+                            </div>
+                            <div className="flex shrink-0 items-center gap-3">
+                              <span className="hidden font-mono text-xs tabular-nums text-ds-muted sm:inline">
+                                [{det.bbox.map((v) => Math.round(v)).join(",")}]
+                              </span>
+                              <span className="font-mono font-medium tabular-nums text-ds-pale-green">
+                                {(det.confidence * 100).toFixed(1)}%
+                              </span>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {visibleDetections.length > 6 && (
+                      <button
+                        type="button"
+                        aria-expanded={showAllInstances}
+                        onClick={() => setShowAllInstances((prev) => !prev)}
+                        className="flex w-full items-center justify-center gap-1.5 border-t border-white/10 bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-ds-pale-green transition-colors hover:bg-white/10"
+                      >
+                        {showAllInstances ? (
+                          <>
+                            <ChevronUp
+                              className="h-3.5 w-3.5 shrink-0"
+                              strokeWidth={2}
+                              absoluteStrokeWidth
                               aria-hidden="true"
                             />
-                            <span className="font-medium text-white">{meta.label}</span>
-                          </div>
-                          <div className="flex shrink-0 items-center gap-3">
-                            <span className="hidden font-mono text-xs tabular-nums text-ds-muted sm:inline">
-                              [{det.bbox.map((v) => Math.round(v)).join(",")}]
-                            </span>
-                            <span className="font-mono font-medium tabular-nums text-ds-pale-green">
-                              {(det.confidence * 100).toFixed(1)}%
-                            </span>
-                          </div>
-                        </button>
-                      );
-                    })}
+                            Show fewer instances
+                          </>
+                        ) : (
+                          <>
+                            <ChevronDown
+                              className="h-3.5 w-3.5 shrink-0"
+                              strokeWidth={2}
+                              absoluteStrokeWidth
+                              aria-hidden="true"
+                            />
+                            Show {visibleDetections.length - 6} more instances
+                          </>
+                        )}
+                      </button>
+                    )}
                   </div>
                 )}
               </div>

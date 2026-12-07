@@ -36,15 +36,15 @@ export function Navbar({ serverState, onRetryHealth }: NavbarProps) {
   }
 
   return (
-    <div className="sticky top-0 z-30">
+    <>
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2 focus:z-50 focus:rounded-ds-pill focus:bg-ds-primary focus:px-4 focus:py-2 focus:text-xs focus:font-medium focus:text-ds-on-primary focus:outline-2 focus:outline-offset-2 focus:outline-ds-focus-blue"
+        className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-2 focus:z-50 focus:rounded-ds-pill focus:bg-ds-primary focus:px-4 focus:py-2 focus:text-xs focus:font-medium focus:text-ds-on-primary focus:outline-2 focus:outline-offset-2 focus:outline-ds-focus-blue"
       >
         Skip to content
       </a>
 
-      {/* Announcement Strip */}
+      {/* Announcement Strip (scrolls away so sticky header stays compact) */}
       <div className="flex min-h-9 items-center justify-center bg-ds-cohere-black px-4 py-1.5 text-center text-xs text-ds-on-dark">
         <p className="leading-snug">
           <span className="font-mono-label text-xs uppercase text-ds-coral">
@@ -60,11 +60,11 @@ export function Navbar({ serverState, onRetryHealth }: NavbarProps) {
             href={`${getApiBaseUrl()}/docs`}
             target="_blank"
             rel="noreferrer"
-            className="ml-2.5 hidden items-center gap-1 underline underline-offset-4 hover:text-ds-pale-green sm:inline-flex"
+            className="ms-2.5 hidden items-center gap-1 underline underline-offset-4 hover:text-ds-pale-green sm:inline-flex"
           >
             API Docs
             <ArrowUpRight
-              className="h-3.5 w-3.5"
+              className="h-3.5 w-3.5 shrink-0"
               strokeWidth={1.5}
               absoluteStrokeWidth
               aria-hidden="true"
@@ -74,9 +74,9 @@ export function Navbar({ serverState, onRetryHealth }: NavbarProps) {
       </div>
 
       {/* 3-Zone Editorial Nav */}
-      <header className="border-b border-ds-hairline bg-ds-canvas/95 backdrop-blur">
-        <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:px-8">
-          <a href="#top" className="flex items-center gap-2.5">
+      <header className="sticky top-0 z-30 border-b border-ds-hairline bg-ds-canvas/95 backdrop-blur">
+        <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2 sm:px-8">
+          <a href="#top" className="flex min-w-0 items-center gap-2.5">
             <span
               className="h-2.5 w-2.5 shrink-0 rounded-full bg-ds-deep-green"
               aria-hidden="true"
@@ -84,7 +84,7 @@ export function Navbar({ serverState, onRetryHealth }: NavbarProps) {
             <span className="font-display text-lg font-medium tracking-tight text-ds-cohere-black">
               SmartWaste AI
             </span>
-            <span className="hidden rounded-ds-xl border border-ds-hairline px-2 py-0.5 font-mono-label text-xs uppercase text-ds-body-muted sm:inline-block">
+            <span className="hidden rounded-ds-xs bg-ds-soft-stone px-2 py-0.5 font-mono-label text-xs uppercase text-ds-body-muted sm:inline-block">
               v1.0
             </span>
           </a>
@@ -123,13 +123,13 @@ export function Navbar({ serverState, onRetryHealth }: NavbarProps) {
 
             <a
               href="#playground"
-              className="rounded-ds-pill bg-ds-primary px-4 py-2 text-xs font-medium text-ds-on-primary transition-opacity hover:opacity-90 sm:px-5 sm:text-sm"
+              className="rounded-ds-pill border border-ds-hairline bg-ds-canvas px-4 py-2 text-xs font-medium text-ds-ink transition-colors hover:border-ds-primary sm:px-5 sm:text-sm"
             >
               Try Demo
             </a>
           </div>
         </div>
       </header>
-    </div>
+    </>
   );
 }

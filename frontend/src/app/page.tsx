@@ -141,7 +141,7 @@ export default function HomePage() {
     serverState.kind === "ready" && serverState.health.runtime === "ultralytics-preview";
 
   return (
-    <div id="top" className="min-h-screen bg-ds-canvas text-ds-ink">
+    <div id="top" className="min-h-dvh bg-ds-canvas text-ds-ink">
       <Navbar serverState={serverState} onRetryHealth={handleRetryHealth} />
 
       <main id="main-content" className="mx-auto max-w-7xl px-4 sm:px-8">
@@ -200,7 +200,7 @@ export default function HomePage() {
             {/* SAM3 / Cohere Hero Media Composition */}
             <a
               href="#playground"
-              className="group grid grid-cols-2 gap-3"
+              className="group grid grid-cols-1 gap-3 min-[420px]:grid-cols-2"
               aria-label="Jump to interactive waste detection playground"
             >
               {SAMPLE_SCENES.slice(0, 2).map((scene, idx) => (
@@ -216,7 +216,7 @@ export default function HomePage() {
                     />
                   </div>
                   <div className="flex items-center justify-between gap-2 bg-ds-primary px-3.5 py-2.5 text-xs text-white">
-                    <span className="font-medium leading-snug">{scene.title}</span>
+                    <span className="min-w-0 font-medium leading-snug">{scene.title}</span>
                     <span className="shrink-0 font-mono text-xs text-ds-pale-green">
                       {idx === 0 ? "LIVE" : "SAMPLE"}
                     </span>

@@ -136,7 +136,7 @@ export function ResearchSections({
                     className="inline-flex items-center gap-1 font-medium text-ds-action-blue underline underline-offset-2 hover:opacity-80"
                   >
                     <RotateCcw
-                      className="h-3.5 w-3.5"
+                      className="h-3.5 w-3.5 shrink-0"
                       strokeWidth={2}
                       absoluteStrokeWidth
                       aria-hidden="true"
@@ -166,7 +166,7 @@ export function ResearchSections({
         </div>
 
         {/* Unframed Rule-Separated Stat Strip */}
-        <div className="grid grid-cols-2 border-b border-ds-hairline sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-6 border-b border-ds-hairline sm:grid-cols-4 sm:gap-x-0">
           {[
             { label: "Total objects", value: String(total), sub: "Filtered detections" },
             {
@@ -195,7 +195,7 @@ export function ResearchSections({
           ].map((stat, idx) => (
             <div
               key={stat.label}
-              className={`py-6 ${idx > 0 ? "sm:border-l sm:border-ds-hairline sm:pl-6" : ""} pr-4`}
+              className={`py-6 ${idx > 0 ? "sm:border-s sm:border-ds-hairline sm:ps-6" : ""} ${idx < 3 ? "sm:pe-4" : ""}`}
             >
               <div className="font-mono-label text-xs uppercase text-ds-body-muted">
                 {stat.label}
@@ -246,7 +246,7 @@ export function ResearchSections({
           </div>
 
           {/* Donut Breakdown */}
-          <div>
+          <div className="@container">
             <h3 className="text-base font-medium text-ds-cohere-black">
               Material share
             </h3>
@@ -256,7 +256,7 @@ export function ResearchSections({
                 your first scan.
               </p>
             ) : (
-              <div className="mt-4 flex items-center gap-6">
+              <div className="mt-4 flex flex-col items-start gap-5 @min-[340px]:flex-row @min-[340px]:items-center">
                 <div className="relative flex h-40 w-40 shrink-0 items-center justify-center">
                   <svg viewBox="0 0 160 160" className="h-full w-full -rotate-90" aria-hidden="true">
                     <circle
@@ -290,7 +290,7 @@ export function ResearchSections({
                     </div>
                   </div>
                 </div>
-                <ul className="space-y-1.5 text-xs">
+                <ul className="min-w-0 flex-1 space-y-1.5 text-xs">
                   {segments.map((seg) => (
                     <li key={seg.cls} className="flex items-center gap-2">
                       <span
@@ -298,8 +298,8 @@ export function ResearchSections({
                         style={{ backgroundColor: seg.color }}
                         aria-hidden="true"
                       />
-                      <span className="text-ds-ink">{seg.label}</span>
-                      <span className="font-mono tabular-nums text-ds-body-muted">
+                      <span className="min-w-0 text-ds-ink">{seg.label}</span>
+                      <span className="shrink-0 font-mono tabular-nums text-ds-body-muted">
                         {Math.round((seg.count / total) * 100)}%
                       </span>
                     </li>
@@ -324,12 +324,9 @@ export function ResearchSections({
                 {history.slice(0, 5).map((item) => (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between gap-3 py-2.5"
+                    className="flex items-start justify-between gap-3 py-2.5"
                   >
-                    <span
-                      title={item.filename}
-                      className="min-w-0 truncate font-medium text-ds-ink"
-                    >
+                    <span className="min-w-0 break-words font-medium text-ds-ink">
                       {item.filename}
                     </span>
                     <span className="shrink-0 font-mono tabular-nums text-ds-body-muted">
@@ -535,7 +532,7 @@ export function ResearchSections({
                   row.val
                 )}
               </div>
-              <span className="w-fit rounded-ds-xl border border-ds-hairline px-2.5 py-0.5 font-mono-label text-xs uppercase text-ds-body-muted">
+              <span className="w-fit rounded-ds-xs bg-ds-soft-stone px-2 py-0.5 font-mono-label text-xs uppercase text-ds-body-muted">
                 {row.tag}
               </span>
             </div>

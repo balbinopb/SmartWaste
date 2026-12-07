@@ -140,9 +140,9 @@ export function CameraCapture({ disabled, onCaptureFrame }: CameraCaptureProps) 
           </div>
         )}
         {isAutoScanning && (
-          <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-ds-pill bg-ds-deep-green px-3 py-1 font-mono-label text-xs uppercase text-ds-pale-green">
+          <span className="absolute start-3 top-3 inline-flex items-center gap-1.5 rounded-ds-pill bg-ds-deep-green px-3 py-1 font-mono-label text-xs uppercase text-ds-pale-green">
             <span
-              className="h-2 w-2 rounded-full bg-ds-pale-green motion-safe:animate-pulse"
+              className="h-2 w-2 shrink-0 rounded-full bg-ds-pale-green motion-safe:animate-pulse"
               aria-hidden="true"
             />
             Auto-Scan Active
@@ -214,7 +214,7 @@ export function CameraCapture({ disabled, onCaptureFrame }: CameraCaptureProps) 
               ) : (
                 <>
                   <Play
-                    className="h-3.5 w-3.5 shrink-0 translate-x-px"
+                    className="h-3.5 w-3.5 shrink-0 ltr:translate-x-px rtl:-translate-x-px"
                     strokeWidth={2}
                     absoluteStrokeWidth
                     aria-hidden="true"
