@@ -1,0 +1,137 @@
+name: Sync Model & Backend to Hugging Face Space
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "models/best.pt"
+      - "models/best.onnx"
+      - "backend/**"
+      - "!backend/README.md"
+      - "!backend/Dockerfile"
+  workflow_dispatch:
+
+concurrency:
+  group: sync-hf-space
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install huggingface_hub
+        run: pip install --quiet "huggingface_hub>=0.25.0"
+
+      - name: Sync changed model weights and backend to HF Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE_ID: dafatsq/smartwaste-api
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import os
+          from pathlib import Path
+          from huggingface_hub import CommitOperationAdd, HfApi
+
+          token = os.environ.get("HF_TOKEN", "").strip()
+          if not token:
+              raise SystemExit(
+                  "HF_TOKEN secret is not set. Add a Hugging Face Write token under "
+                  "GitHub Settings -> Secrets and variables -> Actions -> HF_TOKEN."
+              )
+
+          space_id = os.environ["HF_SPACE_ID"]
+          api = HfApi(token=token)
+
+          # Fetch current Space file hashes so we only push files whose contents actually changed.
+          info = api.repo_info(repo_id=space_id, repo_type="space", files_metadata=True)
+          remote_sha256: dict[str, str] = {}
+          remote_git_blob: dict[str, str] = {}
+          for sibling in info.siblings or []:
+              if sibling.lfs and isinstance(sibling.lfs, dict) and sibling.lfs.get("sha256"):
+                  remote_sha256[sibling.rfilename] = sibling.lfs["sha256"]
+              elif sibling.blob_id:
+                  remote_git_blob[sibling.rfilename] = sibling.blob_id
+
+          def file_sha256(path: Path) -> str:
+              h = hashlib.sha256()
+              with path.open("rb") as f:
+                  for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                      h.update(chunk)
+              return h.hexdigest()
+
+          def git_blob_sha1(path: Path) -> str:
+              data = path.read_bytes()
+              header = f"blob {len(data)}\0".encode()
+              return hashlib.sha1(header + data).hexdigest()
+
+          def is_changed(local_path: Path, remote_path: str) -> bool:
+              if remote_path in remote_sha256:
+                  return file_sha256(local_path) != remote_sha256[remote_path]
+              if remote_path in remote_git_blob:
+                  return git_blob_sha1(local_path) != remote_git_blob[remote_path]
+              return True
+
+          operations: list[CommitOperationAdd] = []
+
+          # 1. Production model checkpoints
+          for name in ("best.pt", "best.onnx"):
+              local_model = Path("models") / name
+              remote_model = f"models/{name}"
+              if local_model.is_file():
+                  if is_changed(local_model, remote_model):
+                      print(f"Queueing updated model: {remote_model}")
+                      operations.append(
+                          CommitOperationAdd(
+                              path_in_repo=remote_model,
+                              path_or_fileobj=str(local_model),
+                          )
+                      )
+                  else:
+                      print(f"Unchanged on HF Space, skipping: {remote_model}")
+
+          # 2. Backend source files (preserving live Space README.md and .gitattributes)
+          backend_root = Path("backend")
+          skip_names = {"Dockerfile", "README.md", ".DS_Store"}
+          for path in sorted(backend_root.rglob("*")):
+              if not path.is_file():
+                  continue
+              rel = path.relative_to(backend_root)
+              if rel.name in skip_names or rel.suffix == ".pyc":
+                  continue
+              if "__pycache__" in rel.parts or rel.parts[0] == "models":
+                  continue
+              remote_path = rel.as_posix()
+              if is_changed(path, remote_path):
+                  print(f"Queueing updated backend file: {remote_path}")
+                  operations.append(
+                      CommitOperationAdd(
+                          path_in_repo=remote_path,
+                          path_or_fileobj=str(path),
+                      )
+                  )
+              else:
+                  print(f"Unchanged on HF Space, skipping: {remote_path}")
+
+          if not operations:
+              print("All model and backend files already match HF Space. No commit created.")
+              raise SystemExit(0)
+
+          commit_sha = os.environ.get("GITHUB_SHA", "")[:7]
+          api.create_commit(
+              repo_id=space_id,
+              repo_type="space",
+              operations=operations,
+              commit_message=f"Sync from GitHub ({commit_sha or 'manual'})",
+          )
+          print(f"Synced {len(operations)} changed file(s) to {space_id}.")
+          PY

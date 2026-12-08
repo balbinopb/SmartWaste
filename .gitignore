@@ -4,8 +4,11 @@ __pycache__/
 .venv/
 venv/
 
-# Trained model checkpoints (deploy via Git LFS on HF Spaces or add locally)
-models/
+# Ignore intermediate checkpoints, while tracking production best.pt / best.onnx
+models/*
+!models/best.pt
+!models/best.onnx
+!models/.gitkeep
 backend/models/*.pt
 backend/models/*.onnx
 
