@@ -53,13 +53,13 @@ const PIPELINE_STEPS = [
   },
   {
     step: "02",
-    title: "One-Stage YOLOv8n",
-    body: "Anchor-free 640×640 letterboxed forward pass on Hugging Face Spaces (ONNX Runtime CPU or Ultralytics), prioritizing near real-time latency over heavier two-stage RPN pipelines.",
+    title: "One-Stage YOLO11s",
+    body: "Anchor-free 800×800 letterboxed forward pass with C2PSA spatial attention on Hugging Face Spaces, prioritizing sharp small-litter recall alongside fast cloud latency.",
   },
   {
     step: "03",
-    title: "Per-Class NMS (IoU 0.45)",
-    body: "Candidate boxes above a low 0.05 floor are deduplicated per class and returned as compact JSON coordinates alongside server inference latency in milliseconds.",
+    title: "Class-Agnostic NMS (IoU 0.45)",
+    body: "Candidate boxes above a low 0.05 floor are deduplicated across classes to prevent overlapping glass/plastic duplicates and returned as compact JSON coordinates.",
   },
   {
     step: "04",
@@ -413,7 +413,7 @@ export function ResearchSections({
             One-stage detection engineered for zero-cost cloud deployment.
           </h2>
           <p className="mt-4 text-base leading-relaxed text-white/80">
-            SmartWaste pairs a decoupled Next.js client on Vercel with a lightweight YOLOv8n
+            SmartWaste pairs a decoupled Next.js client on Vercel with a fine-tuned YOLO11s
             FastAPI service on Hugging Face Spaces — keeping inference fast while offloading
             rendering and threshold exploration to the browser.
           </p>
@@ -495,12 +495,12 @@ export function ResearchSections({
           {[
             {
               key: "Base Architecture",
-              val: "YOLOv8n (anchor-free one-stage detector, 640×640 input, ~3.0M parameters)",
+              val: "YOLO11s (anchor-free one-stage detector with C2PSA attention, 800×800 input, 9.43M parameters)",
               tag: "DETECTOR",
             },
             {
               key: "Training Dataset",
-              val: "TACO — Trash Annotations in Context (Proença & Simões, 2020), remapped to 6 waste categories",
+              val: "TACO (Proença & Simões, 2020) harmonized with Bangladesh Recyclable Waste, RealDirt & open multi-source litter sets (6 waste classes)",
               tag: "DATASET",
             },
             {

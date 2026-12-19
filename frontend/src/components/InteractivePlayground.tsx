@@ -255,8 +255,11 @@ export function InteractivePlayground({
   const isPreviewModel =
     serverState.kind === "ready" && serverState.health.runtime === "ultralytics-preview";
 
+  const inputSize =
+    serverState.kind === "ready" ? serverState.health.input_size : 800;
+
   const statusAnnouncement = isRunning
-    ? "Running YOLOv8n inference"
+    ? "Running YOLO11s inference"
     : result
       ? `${visibleDetections.length} objects detected at ${Math.round(confidence * 100)}% confidence`
       : "";
@@ -594,7 +597,7 @@ export function InteractivePlayground({
                           tone="dark"
                           className="h-5 w-5 shrink-0 motion-safe:animate-pulse"
                         />
-                        Running live YOLOv8n inference…
+                        Running live YOLO11s inference…
                       </div>
                     </div>
                   )}
@@ -896,7 +899,7 @@ export function InteractivePlayground({
             </div>
 
             <div className="mt-6 border-t border-white/10 pt-3 font-mono text-xs text-ds-muted">
-              {result ? result.model : "yolov8n-smartwaste"} · 640×640 · NMS IoU 0.45
+              {result ? result.model : "yolo11s-smartwaste"} · {inputSize}×{inputSize} · Agnostic NMS IoU 0.45
             </div>
           </div>
         </div>

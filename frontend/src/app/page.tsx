@@ -154,7 +154,7 @@ export default function HomePage() {
             <div>
               <div className="hero-stagger">
                 <p className="font-mono-label text-xs uppercase text-ds-deep-green">
-                  Telkom University · YOLOv8n · TACO 6-Class
+                  Telkom University · YOLO11s · TACO 6-Class
                 </p>
                 <h1 className="mt-4 font-display text-4xl font-normal leading-[1.02] tracking-[-0.03em] text-ds-cohere-black sm:text-6xl lg:text-[68px]">
                   Detect and audit real-world waste in a single pass.
@@ -163,7 +163,7 @@ export default function HomePage() {
 
               <div className="hero-stagger hero-stagger-2">
                 <p className="mt-6 max-w-xl text-base leading-relaxed text-ds-body-muted sm:text-lg">
-                  Fine-tuned YOLOv8n waste detection paired with an interactive browser
+                  Fine-tuned YOLO11s waste detection at 800×800 paired with an interactive browser
                   canvas — isolate trash classes live and export structured reports.
                 </p>
 

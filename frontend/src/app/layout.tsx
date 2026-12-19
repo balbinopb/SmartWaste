@@ -23,7 +23,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "SmartWaste AI — Research Showcase & Interactive Waste Detector",
   description:
-    "Interactive computer vision portfolio and live YOLOv8n waste detection playground trained on the TACO 6-class dataset.",
+    "Interactive computer vision portfolio and live YOLO11s waste detection playground trained on TACO + multi-source 6-class waste datasets.",
 };
 
 export default function RootLayout({
