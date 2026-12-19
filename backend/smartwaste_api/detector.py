@@ -57,8 +57,8 @@ def _letterbox(image: Image.Image, target_size: int) -> tuple[np.ndarray, float,
     return tensor, scale, pad_left, pad_top
 
 
-def _nms_single_class(boxes: np.ndarray, scores: np.ndarray, iou_thresh: float) -> list[int]:
-    """Greedy Non-Maximum Suppression for a single class."""
+def _nms_boxes(boxes: np.ndarray, scores: np.ndarray, iou_thresh: float) -> list[int]:
+    """Greedy class-agnostic Non-Maximum Suppression across candidate boxes."""
     order = scores.argsort()[::-1]
     keep: list[int] = []
 
@@ -99,6 +99,8 @@ class SmartWasteDetector:
         self.input_name: str | None = None
         self.yolo_model: Any = None
         self.class_names: list[str] = list(CLASS_NAMES)
+        self.input_size: int = INPUT_SIZE
+        self._inferred_model_name: str | None = None
         self.status_message: str | None = None
         self.is_pretrained_fallback: bool = False
 
@@ -108,7 +110,9 @@ class SmartWasteDetector:
 
     @property
     def model_name(self) -> str:
-        return "yolov8n-coco-preview" if self.is_pretrained_fallback else MODEL_DISPLAY_NAME
+        if self.is_pretrained_fallback:
+            return "yolov8n-coco-preview"
+        return self._inferred_model_name or MODEL_DISPLAY_NAME
 
     def load(self) -> None:
         """Load the configured model checkpoint, or fall back to pretrained yolov8n.pt for live preview."""
@@ -117,6 +121,8 @@ class SmartWasteDetector:
         self.session = None
         self.yolo_model = None
         self.runtime = None
+        self.input_size = INPUT_SIZE
+        self._inferred_model_name = None
         self.is_pretrained_fallback = False
 
         if path is None:
@@ -163,9 +169,12 @@ class SmartWasteDetector:
                     providers=["CPUExecutionProvider"],
                 )
                 self.input_name = self.session.get_inputs()[0].name
+                in_shape = self.session.get_inputs()[0].shape
+                if len(in_shape) >= 4 and isinstance(in_shape[2], int) and in_shape[2] >= 320:
+                    self.input_size = int(in_shape[2])
                 self.runtime = "onnxruntime"
                 self.status_message = None
-                logger.info("Loaded ONNX model from %s", path)
+                logger.info("Loaded ONNX model from %s (input_size=%d)", path, self.input_size)
             elif suffix == ".pt":
                 from ultralytics import YOLO
 
@@ -175,9 +184,39 @@ class SmartWasteDetector:
                         str(self.yolo_model.names[idx])
                         for idx in sorted(self.yolo_model.names.keys())
                     ]
+                ckpt = getattr(self.yolo_model, "ckpt", None) or {}
+                train_args = ckpt.get("train_args") or {}
+                ckpt_imgsz = train_args.get("imgsz")
+                if isinstance(ckpt_imgsz, int) and ckpt_imgsz >= 320:
+                    self.input_size = ckpt_imgsz
+                elif isinstance(ckpt_imgsz, (list, tuple)) and ckpt_imgsz and isinstance(ckpt_imgsz[0], int):
+                    self.input_size = int(ckpt_imgsz[0])
+                n_params = sum(p.numel() for p in self.yolo_model.model.parameters())
+                model_cfg_name = str(
+                    (self.yolo_model.model.yaml or {}).get("yaml_file", "")
+                    if hasattr(self.yolo_model.model, "yaml")
+                    else ""
+                ).lower()
+                is_v11 = "11" in model_cfg_name or any(
+                    type(m).__name__ in {"C3k2", "C2PSA"}
+                    for m in self.yolo_model.model.modules()
+                )
+                family = "yolo11" if is_v11 else "yolov8"
+                if n_params >= 20_000_000:
+                    self._inferred_model_name = f"{family}m-smartwaste"
+                elif n_params >= 7_000_000:
+                    self._inferred_model_name = f"{family}s-smartwaste"
+                else:
+                    self._inferred_model_name = MODEL_DISPLAY_NAME
                 self.runtime = "ultralytics"
                 self.status_message = None
-                logger.info("Loaded Ultralytics model from %s", path)
+                logger.info(
+                    "Loaded Ultralytics model from %s (%s, input_size=%d, params=%d)",
+                    path,
+                    self.model_name,
+                    self.input_size,
+                    n_params,
+                )
             else:
                 self.status_message = (
                     f"Unsupported model file extension `{suffix}` at `{path}`. "
@@ -213,7 +252,7 @@ class SmartWasteDetector:
         iou: float,
     ) -> list[dict[str, Any]]:
         orig_w, orig_h = image.size
-        tensor, scale, pad_left, pad_top = _letterbox(image, INPUT_SIZE)
+        tensor, scale, pad_left, pad_top = _letterbox(image, self.input_size)
         raw_outputs = self.session.run(None, {self.input_name: tensor})
         preds = np.squeeze(raw_outputs[0], axis=0)
 
@@ -250,27 +289,26 @@ class SmartWasteDetector:
         y2 = np.clip((cy + bh / 2.0 - pad_top) / scale, 0.0, float(orig_h))
         boxes_xyxy = np.stack([x1, y1, x2, y2], axis=1)
 
+        # Class-agnostic NMS prevents duplicate overlapping boxes across confusable materials
+        # (e.g., transparent glass bottle emitting both `glass` and `plastic_bottle` boxes).
         raw_results: list[dict[str, Any]] = []
-        for cls_id in np.unique(class_ids):
-            cls_mask = class_ids == cls_id
-            cls_boxes = boxes_xyxy[cls_mask]
-            cls_scores = confidences[cls_mask]
-            kept = _nms_single_class(cls_boxes, cls_scores, iou_thresh=iou)
+        kept = _nms_boxes(boxes_xyxy, confidences, iou_thresh=iou)
+        for idx in kept:
+            cls_id = int(class_ids[idx])
             label = (
-                self.class_names[int(cls_id)]
-                if 0 <= int(cls_id) < len(self.class_names)
-                else str(int(cls_id))
+                self.class_names[cls_id]
+                if 0 <= cls_id < len(self.class_names)
+                else str(cls_id)
             )
-            for idx in kept:
-                b = cls_boxes[idx]
-                raw_results.append(
-                    {
-                        "class_id": int(cls_id),
-                        "class_name": label,
-                        "confidence": round(float(cls_scores[idx]), 4),
-                        "bbox": [round(float(b[0]), 1), round(float(b[1]), 1), round(float(b[2]), 1), round(float(b[3]), 1)],
-                    }
-                )
+            b = boxes_xyxy[idx]
+            raw_results.append(
+                {
+                    "class_id": cls_id,
+                    "class_name": label,
+                    "confidence": round(float(confidences[idx]), 4),
+                    "bbox": [round(float(b[0]), 1), round(float(b[1]), 1), round(float(b[2]), 1), round(float(b[3]), 1)],
+                }
+            )
 
         raw_results.sort(key=lambda item: item["confidence"], reverse=True)
         for idx, item in enumerate(raw_results):
@@ -287,7 +325,8 @@ class SmartWasteDetector:
             source=image,
             conf=conf_min,
             iou=iou,
-            imgsz=INPUT_SIZE,
+            imgsz=self.input_size,
+            agnostic_nms=True,
             device="cpu",
             verbose=False,
         )[0]

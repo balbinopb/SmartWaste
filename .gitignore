@@ -12,6 +12,13 @@ models/*
 backend/models/*.pt
 backend/models/*.onnx
 
+# Training datasets, caches, and intermediate runs (keep training scripts tracked)
+training/data/
+training/runs/
+training/cache/
+training/*.pt
+training/*.onnx
+
 # Next.js frontend build & env
 frontend/node_modules/
 frontend/.next/

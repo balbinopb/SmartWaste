@@ -101,7 +101,7 @@ def health() -> HealthResponse:
         model_loaded=detector.is_loaded,
         model=detector.model_name,
         runtime=detector.runtime,
-        input_size=INPUT_SIZE,
+        input_size=detector.input_size,
         classes=detector.class_names,
         message=detector.status_message,
     )
