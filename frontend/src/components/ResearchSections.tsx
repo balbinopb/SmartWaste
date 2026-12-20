@@ -68,6 +68,65 @@ const PIPELINE_STEPS = [
   },
 ];
 
+const BENCHMARK_HIGHLIGHTS = [
+  {
+    label: "Held-out TACO mAP@50",
+    value: "39.2%",
+    sub: "+8.1% vs YOLOv8n · 30.7% mAP@50–95",
+  },
+  {
+    label: "Multi-source mAP@50",
+    value: "48.2%",
+    sub: "+29.0% vs 19.2% baseline · 973 val imgs",
+  },
+  {
+    label: "Precision / Recall",
+    value: "51.3% / 38.3%",
+    sub: "43.9% F1 on 0%-leakage TACO val",
+  },
+  {
+    label: "Live cloud latency",
+    value: "~60 ms",
+    sub: "800×800 on HF Spaces · 18.3 MB ckpt",
+  },
+];
+
+const MODEL_ABLATION = [
+  {
+    model: "YOLOv8n @ 640px (Baseline)",
+    params: "3.14M",
+    tacoVal: "31.1% / 23.6%",
+    multiVal: "19.2% / 14.3%",
+    f1: "34.7%",
+    active: false,
+  },
+  {
+    model: "YOLO11s @ 800px — Stage 1 (Multi-Dataset)",
+    params: "9.43M",
+    tacoVal: "37.2% / 28.1%",
+    multiVal: "52.5% / 35.0%",
+    f1: "37.6%",
+    active: false,
+  },
+  {
+    model: "YOLO11s @ 800px — Stage 2 (Deployed)",
+    params: "9.43M",
+    tacoVal: "39.2% / 30.7%",
+    multiVal: "48.2% / 33.3%",
+    f1: "43.9%",
+    active: true,
+  },
+];
+
+const PER_CLASS_RESULTS = [
+  { cls: "plastic_bottle", tacoVal: "65.7%", tacoTest: "43.6%", multiVal: "73.4%" },
+  { cls: "can", tacoVal: "63.0%", tacoTest: "53.8%", multiVal: "46.9%" },
+  { cls: "glass", tacoVal: "17.0%", tacoTest: "15.0%", multiVal: "60.7%" },
+  { cls: "plastic_bag_wrapper", tacoVal: "33.8%", tacoTest: "29.0%", multiVal: "43.3%" },
+  { cls: "paper_carton", tacoVal: "31.7%", tacoTest: "35.7%", multiVal: "41.7%" },
+  { cls: "plastic_cup_container", tacoVal: "23.9%", tacoTest: "26.9%", multiVal: "23.4%" },
+];
+
 export function ResearchSections({
   history,
   isPreviewModel,
@@ -480,32 +539,153 @@ export function ResearchSections({
         </details>
       </section>
 
-      {/* 4. Research Specifications & Team (Cohere Research-Table Pattern) */}
+      {/* 4. Research Specifications, Benchmarks & Team (Cohere Research-Table Pattern) */}
       <section id="specs" className="scroll-reveal">
         <div className="max-w-2xl">
           <p className="font-mono-label text-xs uppercase text-ds-body-muted">
-            04 / Technical Specifications &amp; Attribution
+            04 / Benchmarks, Specifications &amp; Attribution
           </p>
           <h2 className="mt-2 font-display text-3xl font-normal text-ds-cohere-black sm:text-5xl">
-            Model card &amp; research team
+            Model card &amp; evaluation results
           </h2>
+          <p className="mt-4 text-base leading-relaxed text-ds-body-muted">
+            Two-stage fine-tuned YOLO11s evaluated on strictly held-out TACO and multi-source
+            validation splits with zero train-test image leakage.
+          </p>
         </div>
 
-        <div className="mt-10 divide-y divide-ds-hairline border-t border-b border-ds-hairline">
+        {/* Unframed Rule-Separated Benchmark KPI Strip */}
+        <div className="mt-10 grid grid-cols-2 gap-x-6 border-t border-b border-ds-hairline sm:grid-cols-4 sm:gap-x-0">
+          {BENCHMARK_HIGHLIGHTS.map((stat, idx) => (
+            <div
+              key={stat.label}
+              className={`py-6 ${idx > 0 ? "sm:border-s sm:border-ds-hairline sm:ps-6" : ""} ${idx < 3 ? "sm:pe-4" : ""}`}
+            >
+              <div className="font-mono-label text-xs uppercase text-ds-body-muted">
+                {stat.label}
+              </div>
+              <div className="mt-2 font-display text-3xl font-normal tabular-nums text-ds-cohere-black sm:text-4xl">
+                {stat.value}
+              </div>
+              <div className="mt-1 text-xs text-ds-body-muted">{stat.sub}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* Collapsible Ablation & Per-Class Breakdown (keeps page uncluttered) */}
+        <details className="group border-b border-ds-hairline py-5">
+          <summary className="inline-flex cursor-pointer list-none items-center gap-2 font-mono-label text-xs uppercase text-ds-deep-green transition-opacity duration-150 ease-out hover:opacity-80">
+            View YOLOv8n → YOLO11s ablation &amp; per-class AP@50 breakdown
+            <ChevronDown
+              className="h-4 w-4 shrink-0 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out group-open:rotate-180"
+              strokeWidth={2}
+              absoluteStrokeWidth
+              aria-hidden="true"
+            />
+          </summary>
+
+          <div className="mt-6 grid gap-10 lg:grid-cols-2">
+            {/* Baseline vs Upgraded Model Ablation */}
+            <div className="min-w-0">
+              <h3 className="text-sm font-medium text-ds-cohere-black">
+                Model progression (standard COCO mAP@50 / mAP@50–95)
+              </h3>
+              <div className="mt-3 overflow-x-auto">
+                <table className="w-full min-w-[440px] border-collapse text-start text-xs">
+                  <thead>
+                    <tr className="border-b border-ds-hairline font-mono-label uppercase text-ds-body-muted">
+                      <th className="py-2 pe-3 font-normal text-start">Configuration</th>
+                      <th className="py-2 px-2 font-normal text-end">TACO Val</th>
+                      <th className="py-2 px-2 font-normal text-end">Multi Val</th>
+                      <th className="py-2 ps-2 font-normal text-end">TACO F1</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-ds-hairline">
+                    {MODEL_ABLATION.map((row) => (
+                      <tr
+                        key={row.model}
+                        className={row.active ? "bg-ds-soft-stone/70 font-medium text-ds-cohere-black" : "text-ds-ink"}
+                      >
+                        <td className="py-2.5 pe-3">
+                          <span>{row.model}</span>
+                          <span className="ms-1.5 font-mono text-[11px] text-ds-body-muted">
+                            ({row.params})
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-2 text-end font-mono tabular-nums">{row.tacoVal}</td>
+                        <td className="py-2.5 px-2 text-end font-mono tabular-nums">{row.multiVal}</td>
+                        <td className="py-2.5 ps-2 text-end font-mono tabular-nums">{row.f1}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="mt-2.5 text-xs leading-relaxed text-ds-body-muted">
+                Held-out TACO test split (134 images, 0% overlap): <strong className="font-medium text-ds-ink">34.0% mAP@50</strong> / 25.3% mAP@50–95 (39.5% F1).
+              </p>
+            </div>
+
+            {/* Per-Class AP@50 Breakdown */}
+            <div className="min-w-0">
+              <h3 className="text-sm font-medium text-ds-cohere-black">
+                Per-class AP@50 (deployed YOLO11s Stage 2)
+              </h3>
+              <div className="mt-3 overflow-x-auto">
+                <table className="w-full min-w-[380px] border-collapse text-start text-xs">
+                  <thead>
+                    <tr className="border-b border-ds-hairline font-mono-label uppercase text-ds-body-muted">
+                      <th className="py-2 pe-3 font-normal text-start">Waste Class</th>
+                      <th className="py-2 px-2 font-normal text-end">TACO Val</th>
+                      <th className="py-2 px-2 font-normal text-end">TACO Test</th>
+                      <th className="py-2 ps-2 font-normal text-end">Multi Val</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-ds-hairline">
+                    {PER_CLASS_RESULTS.map((row) => {
+                      const meta = getClassMeta(row.cls);
+                      return (
+                        <tr key={row.cls} className="text-ds-ink">
+                          <td className="py-2.5 pe-3">
+                            <span className="inline-flex items-center gap-2">
+                              <span
+                                className="h-2 w-2 shrink-0 rounded-full"
+                                style={{ backgroundColor: meta.lightColor }}
+                                aria-hidden="true"
+                              />
+                              <span>{meta.label}</span>
+                            </span>
+                          </td>
+                          <td className="py-2.5 px-2 text-end font-mono tabular-nums">{row.tacoVal}</td>
+                          <td className="py-2.5 px-2 text-end font-mono tabular-nums">{row.tacoTest}</td>
+                          <td className="py-2.5 ps-2 text-end font-mono tabular-nums">{row.multiVal}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <p className="mt-2.5 text-xs leading-relaxed text-ds-body-muted">
+                Note: TACO val/test glass instances (16 / 12) are predominantly tiny broken shards, while intact glass bottles score <strong className="font-medium text-ds-ink">60.7% AP@50</strong> on multi-source validation.
+              </p>
+            </div>
+          </div>
+        </details>
+
+        <div className="divide-y divide-ds-hairline border-b border-ds-hairline">
           {[
             {
               key: "Base Architecture",
-              val: "YOLO11s (anchor-free one-stage detector with C2PSA attention, 800×800 input, 9.43M parameters)",
+              val: "YOLO11s (anchor-free one-stage detector with C2PSA spatial attention, 800×800 input, 9.43M parameters, 18.28 MB)",
               tag: "DETECTOR",
             },
             {
               key: "Training Dataset",
-              val: "TACO (Proença & Simões, 2020) harmonized with Bangladesh Recyclable Waste, RealDirt & open multi-source litter sets (6 waste classes)",
+              val: "5 harmonized open sources — TACO (MIT), Bangladesh Recyclable Waste (CC BY 4.0), RealDirt (CC BY 4.0), dmedhi & keremberke (CC BY 4.0), zero-conflict filtered across 6 classes",
               tag: "DATASET",
             },
             {
-              key: "Evaluation Metrics",
-              val: "Precision, Recall, mAP@50, mAP@50–95, confusion matrix, CPU latency (ms), and qualitative failure-case audit",
+              key: "Evaluation Results",
+              val: "Held-out TACO Val: 39.2% mAP@50 / 30.7% mAP@50–95 (51.3% P, 38.3% R, 43.9% F1) · Held-out TACO Test: 34.0% mAP@50 · Multi-source Val (973 imgs): 48.2% mAP@50 (+29.0% over YOLOv8n)",
               tag: "BENCHMARK",
             },
             {
@@ -521,7 +701,7 @@ export function ResearchSections({
             },
             {
               key: "Open-Source Licenses",
-              val: "Ultralytics YOLOv8, TACO Dataset (MIT), Next.js, FastAPI, ONNX Runtime, Gradio",
+              val: "Ultralytics YOLO11, TACO (MIT), Bangladesh Recyclable Waste & RealDirt (CC BY 4.0), Next.js, FastAPI, ONNX Runtime, Gradio",
               tag: "ATTRIBUTION",
             },
           ].map((row) => (
